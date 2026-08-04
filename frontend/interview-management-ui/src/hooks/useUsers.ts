@@ -22,10 +22,9 @@ export const useUsers = (query: UserQuery) => {
 
       const response = await userService.getUsers(query);
 
-      setUsers(response.data.items);
-      setTotalCount(response.data.totalCount);
-      setTotalPages(response.data.totalPages);
-
+setUsers(response.data.items);
+setTotalCount(response.data.totalCount);
+setTotalPages(response.data.totalPages);
       setError("");
     } catch (err: any) {
       setError(err.response?.data?.message || "Failed to load users.");

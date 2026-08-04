@@ -10,24 +10,26 @@ import {
   Divider,
   Collapse,
 } from "@mui/material";
-
+import CloudUploadRoundedIcon from "@mui/icons-material/CloudUploadRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import QuizOutlinedIcon from "@mui/icons-material/QuizOutlined";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
-
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import PeopleOutlineRoundedIcon from "@mui/icons-material/PeopleOutlineRounded";
 import QuizRoundedIcon from "@mui/icons-material/QuizRounded";
 import CategoryRoundedIcon from "@mui/icons-material/CategoryRounded";
-
+import { Menu, MenuItem } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
+
+
 
 function Sidebar() {
   const navigate = useNavigate();
@@ -39,7 +41,20 @@ function Sidebar() {
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const role = user.role || "Viewer";
+const [anchorEl, setAnchorEl] =
+  useState<null | HTMLElement>(null);
 
+const open = Boolean(anchorEl);
+
+const handleLogoutClick = (
+  event: React.MouseEvent<HTMLElement>
+) => {
+  setAnchorEl(event.currentTarget);
+};
+
+const handleClose = () => {
+  setAnchorEl(null);
+};
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -48,14 +63,19 @@ function Sidebar() {
 
   return (
     <Box
-      sx={{
-        width: 240,
-        bgcolor: "#FFFFFF",
-        borderRight: "1px solid #E5E7EB",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
+  sx={{
+    width: 260,
+    minWidth: 260,
+    height: "100vh",
+    position: "fixed",
+    top: 0,
+    left: 0,
+    bgcolor: "#FFFFFF",
+    borderRight: "1px solid #E5E7EB",
+    display: "flex",
+    flexDirection: "column",
+  }}
+>
       {/* Logo */}
       <Box
         sx={{
@@ -86,7 +106,15 @@ function Sidebar() {
       </Box>
 
       {/* Menu */}
-      <List sx={{ px: 2 }}>
+      {/* Menu */}
+<Box
+  sx={{
+    flex: 1,
+    overflowY: "auto",
+    overflowX: "hidden",
+  }}
+>
+<List sx={{ px: 2 }}>
         {/* Home */}
         <ListItemButton
           selected={location.pathname === "/dashboard"}
@@ -119,7 +147,44 @@ function Sidebar() {
 
           <ListItemText primary="Search History" />
         </ListItemButton>
+{/* Knowledge Sources */}
+{(role === "Root" ||
+  role === "Admin" ||
+  role === "Question Manager") && (
+  <ListItemButton
+    selected={location.pathname === "/knowledge-sources"}
+    onClick={() => navigate("/knowledge-sources")}
+    sx={{
+      borderRadius: 3,
+      mb: 1,
+    }}
+  >
+    <ListItemIcon>
+      <CloudUploadRoundedIcon />
+    </ListItemIcon>
 
+    <ListItemText primary="Knowledge Sources" />
+  </ListItemButton>
+)}
+{/* Imported Questions */}
+{(role === "Root" ||
+  role === "Admin" ||
+  role === "Question Manager") && (
+  <ListItemButton
+    selected={location.pathname === "/imported-questions"}
+    onClick={() => navigate("/imported-questions")}
+    sx={{
+      borderRadius: 3,
+      mb: 1,
+    }}
+  >
+    <ListItemIcon>
+    <QuizOutlinedIcon />
+</ListItemIcon>
+
+    <ListItemText primary="Imported Questions" />
+  </ListItemButton>
+)}
         {/* Profile */}
         <ListItemButton
           selected={location.pathname === "/profile"}
@@ -301,27 +366,91 @@ function Sidebar() {
             )}
           </List>
         </Collapse>
-      </List>
+</List>
+</Box>
 
-      <Box sx={{ flexGrow: 1 }} />
-
-      <Divider />
+<Divider />
 
       {/* Logout */}
-      <List sx={{ p: 2 }}>
+      <Box
+  sx={{
+    mt: "auto",
+    p: 2,
+  }}
+>
         <ListItemButton
-          onClick={handleLogout}
-          sx={{
-            borderRadius: 3,
-          }}
-        >
-          <ListItemIcon>
-            <LogoutRoundedIcon />
-          </ListItemIcon>
+  onClick={handleLogoutClick}
+  sx={{
+    borderRadius: 3,
+  }}
+>
+  <ListItemIcon>
+    <LogoutRoundedIcon />
+  </ListItemIcon>
 
-          <ListItemText primary="Logout" />
-        </ListItemButton>
-      </List>
+  <ListItemText primary="Logout" />
+
+  <ExpandMoreRoundedIcon />
+</ListItemButton>
+<Menu
+  anchorEl={anchorEl}
+  open={open}
+  onClose={handleClose}
+  anchorOrigin={{
+    vertical: "top",
+    horizontal: "right",
+  }}
+  transformOrigin={{
+    vertical: "bottom",
+    horizontal: "right",
+  }}
+  slotProps={{
+    paper: {
+      sx: {
+        width: 220,
+        borderRadius: 3,
+        mt: -1,
+        boxShadow:
+          "0 8px 24px rgba(0,0,0,0.12)",
+      },
+    },
+  }}
+>
+  <MenuItem
+    onClick={() => {
+      handleClose();
+      handleLogout();
+    }}
+    sx={{
+      py: 1.5,
+    }}
+  >
+    <ListItemIcon>
+      <LogoutRoundedIcon
+        color="error"
+      />
+    </ListItemIcon>
+
+    <Box>
+      <Typography
+        sx={{
+          color: "error",
+          fontWeight: 600,
+        }}
+      >
+        Logout
+      </Typography>
+
+      <Typography
+        variant="caption"
+        color="text.secondary"
+      >
+        Sign out from your account
+      </Typography>
+    </Box>
+  </MenuItem>
+</Menu>
+      </Box>
     </Box>
   );
 }

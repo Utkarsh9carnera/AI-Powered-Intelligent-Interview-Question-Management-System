@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   Button,
@@ -6,37 +6,29 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
 } from "@mui/material";
 
-import type {
-  CreateMetadataRequest,
-  UpdateMetadataRequest,
-} from "../../types/metadata";
+import type { CreateMetadataRequest } from "../../types/metadata";
 
-import type { Metadata } from "../../types/metadata";
-
-type MetadataDialogProps = {
+type Props = {
   open: boolean;
-
   onClose: () => void;
-
   onSave: (
-    data:
-      | CreateMetadataRequest
-      | UpdateMetadataRequest
+    data: CreateMetadataRequest
   ) => Promise<void>;
-
-  metadata?: Metadata;
 };
 
-function MetadataDialog({
+function AddMetadataDialog({
   open,
   onClose,
   onSave,
-  metadata,
-}: MetadataDialogProps) {
+}: Props) {
   const [type, setType] =
     useState("");
 
@@ -51,90 +43,53 @@ function MetadataDialog({
   const [saving, setSaving] =
     useState(false);
 
-  const [errors, setErrors] =
-    useState({
-      type: false,
-      value: false,
-    });
+  const resetForm = () => {
+    setType("");
+    setValue("");
+    setDescription("");
+  };
 
-  useEffect(() => {
-    if (metadata) {
-      setType(metadata.type);
-      setValue(metadata.value);
-      setDescription(
-        metadata.description ?? ""
-      );
-    } else {
-      setType("");
-      setValue("");
-      setDescription("");
-    }
+  const handleClose = () => {
+    if (saving) return;
 
-    setErrors({
-      type: false,
-      value: false,
-    });
-
-    setSaving(false);
-  }, [metadata, open]);
+    resetForm();
+    onClose();
+  };
 
   const handleSave =
     async () => {
-      const validation = {
-        type:
-          type.trim() === "",
-        value:
-          value.trim() === "",
-      };
-
-      setErrors(validation);
-
       if (
-        Object.values(
-          validation
-        ).some(Boolean)
-      ) {
+        !type.trim() ||
+        !value.trim()
+      )
         return;
-      }
-
-      const payload = {
-        type,
-        value,
-        description,
-      };
 
       try {
         setSaving(true);
 
-        await onSave(
-          payload
-        );
+        await onSave({
+          type: type.trim(),
+          value: value.trim(),
+          description:
+            description.trim(),
+        });
 
+        resetForm();
         onClose();
       } finally {
         setSaving(false);
       }
     };
 
-  const isFormValid =
-    type.trim() !== "" &&
-    value.trim() !== "";
-
   return (
     <Dialog
       open={open}
-      onClose={
-        saving
-          ? undefined
-          : onClose
-      }
+      onClose={handleClose}
       fullWidth
       maxWidth="sm"
     >
       <DialogTitle>
-        {metadata
-          ? "Edit Metadata"
-          : "Add Metadata"}
+        Add Metadata
       </DialogTitle>
 
       <DialogContent>
@@ -144,67 +99,81 @@ function MetadataDialog({
             mt: 2,
           }}
         >
-          <TextField
-            label="Type *"
-            value={type}
-            onChange={(e) =>
-              setType(
-                e.target.value
-              )
-            }
-            error={
-              errors.type
-            }
-            helperText={
-              errors.type
-                ? "Type is required."
-                : ""
-            }
-            fullWidth
-          />
+          <FormControl fullWidth required>
+  <InputLabel>
+    Type
+  </InputLabel>
+
+  <Select
+  value={type}
+  label="Type"
+  onChange={(e) =>
+    setType(e.target.value)
+  }
+>
+  <MenuItem value="Organization">
+    Organization
+  </MenuItem>
+
+  <MenuItem value="Manager (DM)">
+    Manager (DM)
+  </MenuItem>
+
+  <MenuItem value="Programming Language">
+    Programming Language
+  </MenuItem>
+
+  <MenuItem value="Framework">
+    Framework
+  </MenuItem>
+
+  <MenuItem value="Concept">
+    Concept
+  </MenuItem>
+
+  <MenuItem value="Difficulty">
+    Difficulty
+  </MenuItem>
+
+  <MenuItem value="Library">
+    Library
+  </MenuItem>
+</Select>
+</FormControl>
 
           <TextField
-            label="Value *"
+            label="Value"
+            required
+            fullWidth
             value={value}
             onChange={(e) =>
               setValue(
                 e.target.value
               )
             }
-            error={
-              errors.value
-            }
-            helperText={
-              errors.value
-                ? "Value is required."
-                : ""
-            }
-            fullWidth
           />
 
           <TextField
             label="Description"
-            value={
-              description
-            }
+            fullWidth
+            multiline
+            rows={3}
+            value={description}
             onChange={(e) =>
               setDescription(
                 e.target.value
               )
             }
-            multiline
-            rows={3}
-            fullWidth
           />
         </Stack>
       </DialogContent>
 
       <DialogActions>
         <Button
-          onClick={onClose}
-          disabled={
-            saving
+          onClick={
+            handleClose
           }
+          disabled={saving}
         >
           Cancel
         </Button>
@@ -215,14 +184,13 @@ function MetadataDialog({
             handleSave
           }
           disabled={
-            !isFormValid ||
-            saving
+            saving ||
+            !type.trim() ||
+            !value.trim()
           }
         >
           {saving
-            ? "Saving..."
-            : metadata
-            ? "Update"
+            ? "Creating..."
             : "Create"}
         </Button>
       </DialogActions>
@@ -230,4 +198,4 @@ function MetadataDialog({
   );
 }
 
-export default MetadataDialog;
+export default AddMetadataDialog;

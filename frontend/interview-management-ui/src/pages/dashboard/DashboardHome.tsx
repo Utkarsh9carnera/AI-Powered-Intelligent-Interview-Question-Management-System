@@ -13,6 +13,8 @@ import {
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 
+import { useSearchHistory } from "../../hooks/useSearchHistory";
+
 const quotes = [
   "Prepare today. Crack tomorrow's interview.",
   "Success is where preparation meets opportunity.",
@@ -28,29 +30,60 @@ const quotes = [
   "Discipline beats motivation every time.",
 ];
 
-const topics = [
-  "Java",
-  "Python",
-  "DBMS",
-  "Operating Systems",
-  "React",
-  "SQL",
-  "System Design",
-];
-
 function DashboardHome() {
   const navigate = useNavigate();
 
-  const [searchText, setSearchText] = useState("");
+  const [searchText, setSearchText] =
+    useState("");
+
+  const { history } =
+    useSearchHistory();
 
   const quote = useMemo(() => {
-    return quotes[Math.floor(Math.random() * quotes.length)];
+    return quotes[
+      Math.floor(
+        Math.random() *
+          quotes.length
+      )
+    ];
   }, []);
 
-  const handleSearch = () => {
-    if (!searchText.trim()) return;
+  const topics = useMemo(() => {
+    const counts =
+      new Map<string, number>();
 
-    navigate(`/search?q=${encodeURIComponent(searchText)}`);
+    history.forEach((item) => {
+      const query =
+        item.query.trim();
+
+      if (!query) return;
+
+      counts.set(
+        query,
+        (counts.get(query) ??
+          0) + 1
+      );
+    });
+
+    return Array.from(
+      counts.entries()
+    )
+      .sort(
+        (a, b) => b[1] - a[1]
+      )
+      .slice(0, 5)
+      .map(([query]) => query);
+  }, [history]);
+
+  const handleSearch = () => {
+    if (!searchText.trim())
+      return;
+
+    navigate(
+      `/search?q=${encodeURIComponent(
+        searchText
+      )}`
+    );
   };
 
   return (
@@ -59,7 +92,8 @@ function DashboardHome() {
         flex: 1,
         bgcolor: "#F9FBFD",
         display: "flex",
-        justifyContent: "center",
+        justifyContent:
+          "center",
         alignItems: "center",
         minHeight: "100vh",
       }}
@@ -71,8 +105,6 @@ function DashboardHome() {
           textAlign: "center",
         }}
       >
-        {/* Quote */}
-
         <Typography
           sx={{
             fontSize: {
@@ -87,22 +119,24 @@ function DashboardHome() {
           "{quote}"
         </Typography>
 
-        {/* Search Bar */}
-
         <Paper
           elevation={2}
           sx={{
             display: "flex",
-            alignItems: "center",
-            borderRadius: "50px",
+            alignItems:
+              "center",
+            borderRadius:
+              "50px",
             py: 1.5,
             px: 3,
-            bgcolor: "#FFFFFF",
+            bgcolor:
+              "#FFFFFF",
           }}
         >
           <SearchRoundedIcon
             sx={{
-              color: "#6B7280",
+              color:
+                "#6B7280",
               fontSize: 34,
               mr: 2,
             }}
@@ -111,36 +145,46 @@ function DashboardHome() {
           <InputBase
             placeholder="Search interview questions..."
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            onChange={(e) =>
+              setSearchText(
+                e.target.value
+              )
+            }
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (
+                e.key === "Enter"
+              ) {
                 handleSearch();
               }
             }}
             sx={{
               flex: 1,
               fontSize: 22,
-              color: "#111827",
+              color:
+                "#111827",
             }}
           />
 
           <IconButton
-            onClick={handleSearch}
+            onClick={
+              handleSearch
+            }
             sx={{
               width: 64,
               height: 64,
-              bgcolor: "#2563EB",
-              color: "#FFFFFF",
+              bgcolor:
+                "#2563EB",
+              color:
+                "#FFFFFF",
               "&:hover": {
-                bgcolor: "#1D4ED8",
+                bgcolor:
+                  "#1D4ED8",
               },
             }}
           >
             <ArrowForwardRoundedIcon fontSize="medium" />
           </IconButton>
         </Paper>
-
-        {/* Popular Topics */}
 
         <Typography
           sx={{
@@ -151,42 +195,69 @@ function DashboardHome() {
             color: "#111827",
           }}
         >
-          Popular Topics
+          Most Searched
         </Typography>
 
         <Box
           sx={{
             display: "flex",
-            justifyContent: "center",
+            justifyContent:
+              "center",
             flexWrap: "wrap",
             gap: 2,
           }}
         >
-          {topics.map((topic) => (
-            <Chip
-              key={topic}
-              label={topic}
-              clickable
-              onClick={() =>
-                navigate(`/search?q=${encodeURIComponent(topic)}`)
-              }
+          {topics.length ===
+          0 ? (
+            <Typography
               sx={{
-                px: 2,
-                py: 2.8,
+                color:
+                  "#64748B",
                 fontSize: 16,
-                borderRadius: "999px",
-                bgcolor: "#FFFFFF",
-                border: "1px solid #E5E7EB",
-                transition: "0.25s",
-
-                "&:hover": {
-                  bgcolor: "#2563EB",
-                  color: "#FFFFFF",
-                  borderColor: "#2563EB",
-                },
               }}
-            />
-          ))}
+            >
+              No popular
+              topics yet.
+            </Typography>
+          ) : (
+            topics.map(
+              (topic) => (
+                <Chip
+                  key={topic}
+                  label={topic}
+                  clickable
+                  onClick={() =>
+                    navigate(
+                      `/search?q=${encodeURIComponent(
+                        topic
+                      )}`
+                    )
+                  }
+                  sx={{
+                    px: 2,
+                    py: 2.8,
+                    fontSize: 16,
+                    borderRadius:
+                      "999px",
+                    bgcolor:
+                      "#FFFFFF",
+                    border:
+                      "1px solid #E5E7EB",
+                    transition:
+                      "0.25s",
+                    "&:hover": {
+                      bgcolor:
+                        "#2563EB",
+                      color:
+                        "#FFFFFF",
+                      borderColor:
+                        "#2563EB",
+                    },
+                  }}
+                />
+              )
+            )
+          )}
         </Box>
       </Box>
     </Box>

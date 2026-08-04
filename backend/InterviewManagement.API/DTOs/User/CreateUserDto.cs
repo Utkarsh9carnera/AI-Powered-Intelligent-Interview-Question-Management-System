@@ -4,13 +4,9 @@ namespace InterviewManagement.API.DTOs.User
 {
     public class CreateUserDto
     {
-        [Required(ErrorMessage = "First Name is required.")]
+        [Required(ErrorMessage = "Name is required.")]
         [StringLength(100)]
-        public string FirstName { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Last Name is required.")]
-        [StringLength(100)]
-        public string LastName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Email is required.")]
         [EmailAddress]
@@ -18,5 +14,7 @@ namespace InterviewManagement.API.DTOs.User
 
         [Required(ErrorMessage = "Role is required.")]
         public Guid RoleId { get; set; }
+
+        public bool IsActive { get; set; } = true;
     }
 }

@@ -54,33 +54,20 @@ namespace InterviewManagement.API.Services.Implementations
             };
         }
 
-        public async Task SaveSearchHistoryAsync(
-            Guid userId,
-            string query,
-            string appliedFilters,
-            string aiResponse)
-        {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Id == userId);
-
-            if (user == null)
-            {
-                throw new Exception("User not found.");
-            }
-
-           var existingHistory = await _context.SearchHistories
-    .FirstOrDefaultAsync(h =>
-        h.UserId == userId &&
-        h.Query.ToLower() == query.Trim().ToLower());
-
-if (existingHistory != null)
+       public async Task SaveSearchHistoryAsync(
+    Guid userId,
+    string query,
+    string appliedFilters,
+    string aiResponse)
 {
-    existingHistory.SearchedAt = DateTime.UtcNow;
-    existingHistory.AppliedFilters = appliedFilters;
-    existingHistory.AIResponse = aiResponse;
-}
-else
-{
+    var user = await _context.Users
+        .FirstOrDefaultAsync(u => u.Id == userId);
+
+    if (user == null)
+    {
+        throw new Exception("User not found.");
+    }
+
     var history = new SearchHistory
     {
         Id = Guid.NewGuid(),
@@ -92,10 +79,9 @@ else
     };
 
     _context.SearchHistories.Add(history);
-}
 
-await _context.SaveChangesAsync();
-        }
+    await _context.SaveChangesAsync();
+}
 
         public async Task<bool> DeleteSearchHistoryAsync(Guid id)
         {

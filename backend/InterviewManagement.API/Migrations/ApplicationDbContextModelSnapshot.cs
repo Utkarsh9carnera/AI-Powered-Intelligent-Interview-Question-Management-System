@@ -102,7 +102,9 @@ namespace InterviewManagement.API.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Answer")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CodeExample")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -118,6 +120,9 @@ namespace InterviewManagement.API.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("SpreadsheetUploadId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -128,6 +133,8 @@ namespace InterviewManagement.API.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedBy");
+
+                    b.HasIndex("SpreadsheetUploadId");
 
                     b.ToTable("Questions");
                 });
@@ -235,37 +242,71 @@ namespace InterviewManagement.API.Migrations
                     b.ToTable("SearchHistories");
                 });
 
+            modelBuilder.Entity("InterviewManagement.API.Models.SpreadsheetUpload", b =>
+                {
+                    b.Property<Guid>("SpreadsheetUploadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsProcessed")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ProcessingCompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UploadedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ValidatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SpreadsheetUploadId");
+
+                    b.HasIndex("UploadedBy");
+
+                    b.ToTable("SpreadsheetUploads");
+                });
+
             modelBuilder.Entity("InterviewManagement.API.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedDate")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("LastLogin")
+                    b.Property<bool>("IsRootUser")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("LastName")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("RoleId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -283,7 +324,14 @@ namespace InterviewManagement.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("InterviewManagement.API.Models.SpreadsheetUpload", "SpreadsheetUpload")
+                        .WithMany("Questions")
+                        .HasForeignKey("SpreadsheetUploadId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("CreatedByUser");
+
+                    b.Navigation("SpreadsheetUpload");
                 });
 
             modelBuilder.Entity("InterviewManagement.API.Models.QuestionMetadata", b =>
@@ -327,11 +375,24 @@ namespace InterviewManagement.API.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("InterviewManagement.API.Models.SpreadsheetUpload", b =>
+                {
+                    b.HasOne("InterviewManagement.API.Models.User", "UploadedByUser")
+                        .WithMany()
+                        .HasForeignKey("UploadedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("UploadedByUser");
+                });
+
             modelBuilder.Entity("InterviewManagement.API.Models.User", b =>
                 {
                     b.HasOne("InterviewManagement.API.Models.RoleType", "RoleType")
                         .WithMany("Users")
-                        .HasForeignKey("RoleId");
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("RoleType");
                 });
@@ -351,6 +412,11 @@ namespace InterviewManagement.API.Migrations
                     b.Navigation("RolePermissions");
 
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("InterviewManagement.API.Models.SpreadsheetUpload", b =>
+                {
+                    b.Navigation("Questions");
                 });
 
             modelBuilder.Entity("InterviewManagement.API.Models.User", b =>

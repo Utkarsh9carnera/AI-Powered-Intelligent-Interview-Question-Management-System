@@ -15,7 +15,13 @@ import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
 import SettingsMenu from "./SettingsMenu";
 
-function SearchHeader() {
+type SearchHeaderProps = {
+  onSearch: (text: string) => void;
+};
+
+function SearchHeader({
+  onSearch,
+}: SearchHeaderProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -26,10 +32,10 @@ function SearchHeader() {
   }, [searchParams]);
 
   const handleSearch = () => {
-    if (!searchText.trim()) return;
+  if (!searchText.trim()) return;
 
-    navigate(`/search?q=${encodeURIComponent(searchText.trim())}`);
-  };
+  onSearch(searchText.trim());
+};
 
   return (
     <Paper
@@ -106,7 +112,7 @@ function SearchHeader() {
         />
 
         <IconButton
-          onClick={handleSearch}
+  onClick={handleSearch}
           sx={{
             bgcolor: "#2563EB",
             color: "#fff",
@@ -119,6 +125,7 @@ function SearchHeader() {
         >
           <ArrowForwardRoundedIcon />
         </IconButton>
+        
       </Paper>
 
       <Box sx={{ ml: 3 }}>

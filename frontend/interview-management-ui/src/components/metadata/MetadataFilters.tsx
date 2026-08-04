@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   InputBase,
   MenuItem,
   Paper,
@@ -8,7 +7,6 @@ import {
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 
 type MetadataFiltersProps = {
   search: string;
@@ -67,15 +65,18 @@ function MetadataFilters({
       <Select
         value={type}
         onChange={(e) =>
-          onTypeChange(e.target.value)
+          onTypeChange(
+            e.target.value as string
+          )
         }
         size="small"
+        displayEmpty
         sx={{
-          width: 180,
+          width: 220,
           height: 48,
         }}
       >
-        <MenuItem value="">
+        <MenuItem value="all">
           All Types
         </MenuItem>
 
@@ -95,20 +96,6 @@ function MetadataFilters({
           Category
         </MenuItem>
       </Select>
-
-      <Button
-        variant="outlined"
-        startIcon={
-          <FilterAltOutlinedIcon />
-        }
-        sx={{
-          height: 48,
-          px: 3,
-          borderRadius: 2,
-        }}
-      >
-        FILTER
-      </Button>
     </Box>
   );
 }

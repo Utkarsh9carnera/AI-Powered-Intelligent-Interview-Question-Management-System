@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -7,7 +6,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-
+import { useQuestionStatistics } from "../../hooks/useQuestionStatistics";
 import { useQuestions } from "../../hooks/useQuestions";
 
 import type { Question } from "../../types/question";
@@ -27,15 +26,29 @@ function QuestionsPage() {
   const [search, setSearch] =
     useState("");
 
-  const [topic, setTopic] =
-    useState("");
+  const [organization, setOrganization] =
+  useState("");
+
+const [Manager, setManager] =
+  useState("");
+
+const [programmingLanguage, setProgrammingLanguage] =
+  useState("");
+
+const [framework, setFramework] =
+  useState("");
+
+const [concept, setConcept] =
+  useState("");
+
+const [library, setLibrary] =
+  useState("");
 
   const [difficulty, setDifficulty] =
     useState("");
 
   const [status, setStatus] =
     useState("");
-
   const [dialogOpen, setDialogOpen] =
     useState(false);
 
@@ -58,18 +71,24 @@ const [snackbar, setSnackbar] =
   ] = useState<Question>();
 
   const user = JSON.parse(
-    localStorage.getItem("user") ?? "{}"
-  );
+  localStorage.getItem("user") ?? "{}"
+);
 
+console.log("User:", user);
+console.log("User ID:", user.userId);
   const {
-    questions,
-    loading,
-    error,
-    createQuestion,
-    updateQuestion,
-    deleteQuestion,
-  } = useQuestions();
-
+  questions,
+  loading,
+  error,
+  totalPages,
+  pageNumber,
+  setPageNumber,
+  createQuestion,
+  updateQuestion,
+  deleteQuestion,
+} = useQuestions();
+const { statistics } =
+  useQuestionStatistics();
   const filteredQuestions = useMemo(() => {
     return questions.filter((question) => {
       const matchesSearch =
@@ -78,9 +97,31 @@ const [snackbar, setSnackbar] =
           .toLowerCase()
           .includes(search.toLowerCase());
 
-      const matchesTopic =
-        topic === "" ||
-        question.topic === topic;
+      const matchesOrganization =
+  organization === "" ||
+  question.organization === organization;
+
+const matchesManager =
+  Manager === "" ||
+  question.manager ===
+    Manager;
+
+const matchesProgrammingLanguage =
+  programmingLanguage === "" ||
+  question.programmingLanguage ===
+    programmingLanguage;
+
+const matchesFramework =
+  framework === "" ||
+  question.framework === framework;
+
+const matchesConcept =
+  concept === "" ||
+  question.concept === concept;
+
+const matchesLibrary =
+  library === "" ||
+  question.library === library;
 
       const matchesDifficulty =
         difficulty === "" ||
@@ -93,62 +134,32 @@ const [snackbar, setSnackbar] =
           status;
 
       return (
-        matchesSearch &&
-        matchesTopic &&
-        matchesDifficulty &&
-        matchesStatus
-      );
+  matchesSearch &&
+  matchesOrganization &&
+  matchesManager &&
+  matchesProgrammingLanguage &&
+  matchesFramework &&
+  matchesConcept &&
+  matchesDifficulty &&
+  matchesLibrary &&
+  matchesStatus
+);
     });
   }, [
     questions,
     search,
-    topic,
+    organization,
+    Manager,
+    programmingLanguage,
+    framework,
+    concept,
+    library,
     difficulty,
     status,
   ]);
 
-  const total =
-    filteredQuestions.length;
 
-  const active =
-    filteredQuestions.filter(
-      (question) =>
-        question.isActive
-    ).length;
 
-  const inactive =
-    filteredQuestions.filter(
-      (question) =>
-        !question.isActive
-    ).length;
-
-  const topics =
-    new Set(
-      filteredQuestions.map(
-        (question) =>
-          question.topic
-      )
-    ).size;
-
-  const newThisMonth =
-    filteredQuestions.filter(
-      (question) => {
-        const created =
-          new Date(
-            question.createdAt
-          );
-
-        const today =
-          new Date();
-
-        return (
-          created.getMonth() ===
-            today.getMonth() &&
-          created.getFullYear() ===
-            today.getFullYear()
-        );
-      }
-    ).length;
 
   return (
     <Box
@@ -216,35 +227,32 @@ const [snackbar, setSnackbar] =
       </Stack>
 
       <QuestionStatistics
-        total={total}
-        active={active}
-        inactive={inactive}
-        topics={topics}
-        newThisMonth={
-          newThisMonth
-        }
-      />
+  total={statistics.totalQuestions}
+  active={statistics.activeQuestions}
+  inactive={statistics.inactiveQuestions}
+  organizations={statistics.organizations}
+  newThisMonth={statistics.newThisMonth}
+/>
 
       <QuestionFilters
-        search={search}
-        onSearchChange={
-          setSearch
-        }
-        topic={topic}
-        onTopicChange={
-          setTopic
-        }
-        difficulty={
-          difficulty
-        }
-        onDifficultyChange={
-          setDifficulty
-        }
-        status={status}
-        onStatusChange={
-          setStatus
-        }
-      />
+  search={search}
+  onSearchChange={setSearch}
+
+  organization={organization}
+  onOrganizationChange={setOrganization}
+
+  Manager={Manager}
+  onManagerChange={
+    setManager
+  }
+
+  
+
+  status={status}
+  onStatusChange={
+    setStatus
+  }
+/>
 
       {loading && (
         <Box
@@ -274,9 +282,10 @@ const [snackbar, setSnackbar] =
       {!loading &&
         !error && (
           <QuestionTable
-            questions={
-              filteredQuestions
-            }
+  questions={filteredQuestions}
+  pageNumber={pageNumber}
+  totalPages={totalPages}
+  onPageChange={setPageNumber}
             onEdit={(
               question
             ) => {
@@ -305,7 +314,7 @@ const [snackbar, setSnackbar] =
         question={
           selectedQuestion
         }
-        createdBy={user.id}
+      createdBy={user.userId}  
         onClose={() => {
           setDialogOpen(
             false

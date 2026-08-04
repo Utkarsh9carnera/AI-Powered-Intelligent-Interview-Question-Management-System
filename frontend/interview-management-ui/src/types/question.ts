@@ -6,10 +6,20 @@ export interface Question {
   description: string;
 
   answer: string;
+codeExample?: string;
+  organization: string;
 
-  topic: string;
+  manager: string;
+
+  programmingLanguage: string;
+
+  framework: string;
+
+  concept: string;
 
   difficulty: string;
+
+  library: string;
 
   isActive: boolean;
 

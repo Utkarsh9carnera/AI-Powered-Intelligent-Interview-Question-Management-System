@@ -15,7 +15,11 @@ export interface CreateMetadataRequest {
 
   description: string;
 }
-
+export interface FilterOptions {
+  organizations: string[];
+  managers: string[];
+  statuses: string[];
+}
 export interface UpdateMetadataRequest {
   type: string;
 

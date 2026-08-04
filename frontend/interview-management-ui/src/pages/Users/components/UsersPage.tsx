@@ -7,16 +7,17 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import userService from "../../../services/userService";
+import UserFilters from "../../../components/users/UserFilters";
+import UserStatistics from "../../../components/users/UserStatistics";
+import UserTable from "../../../components/users/UserTable";
+import AddUserDialog from "./AddUserDialog";
 
-import UserFilters from "./UserFilters";
-import UserStatistics from "./UserStatistics";
-import UserTable from "./UserTable";
+import { useUsers } from "../../../hooks/useUsers";
+import roleService from "../../../services/roleService";
 
-import { useUsers } from "../../hooks/useUsers";
-import roleService from "../../services/roleService";
-
-import type { UserQuery } from "../../types/user";
-import type { Role } from "../../types/role";
+import type { User, UserQuery } from "../../../types/user";
+import type { Role } from "../../../types/role";
 
 type UsersPageProps = {
   title: string;
@@ -32,7 +33,8 @@ function UsersPage({
   roleName,
 }: UsersPageProps) {
   const [userSearch, setUserSearch] = useState("");
-
+  const [openDialog, setOpenDialog] = useState(false);
+const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<Role[]>([]);
   const [rolesLoading, setRolesLoading] = useState(true);
 
@@ -74,7 +76,28 @@ function UsersPage({
     loading,
     error,
   } = useUsers(query);
+  const handleEdit = (user: User) => {
+    setSelectedUser(user);
+    setOpenDialog(true);
+};
+const handleDelete = async (user: User) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to deactivate ${user.name}?`
+  );
 
+  if (!confirmed) return;
+
+  try {
+    await userService.deleteUser(user.id);
+
+    alert("User deactivated successfully.");
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+    alert("Failed to deactivate user.");
+  }
+};
   const activeUsers = users.filter(
     (user) => user.isActive
   ).length;
@@ -84,7 +107,7 @@ function UsersPage({
   ).length;
 
   const newThisMonth = users.filter((user) => {
-    const created = new Date(user.createdDate);
+    const created = new Date(user.createdAt);
     const today = new Date();
 
     return (
@@ -109,16 +132,15 @@ function UsersPage({
 
   return (
     <Box sx={{ p: 4 }}>
-      {/* Page Header */}
+      {/* Header */}
       <Stack
-  sx={{
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    mb: 4,
-  }}
->
+        sx={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          mb: 4,
+        }}
+      >
         <Box>
           <Typography
             variant="h4"
@@ -130,17 +152,17 @@ function UsersPage({
             {title}
           </Typography>
 
-          <Typography
-            sx={{
-              color: "text.secondary",
-            }}
-          >
+          <Typography color="text.secondary">
             {description}
           </Typography>
         </Box>
 
         <Button
           variant="contained"
+          onClick={() => {
+    setSelectedUser(null);
+    setOpenDialog(true);
+}}
           sx={{
             textTransform: "none",
             px: 4,
@@ -197,9 +219,25 @@ function UsersPage({
       {/* Table */}
       {!loading && !error && (
         <Box sx={{ mt: 3 }}>
-          <UserTable users={users} />
+          <UserTable
+  users={users}
+  onEdit={handleEdit}
+  onDelete={handleDelete}
+/>
         </Box>
       )}
+
+      {/* Add User Dialog */}
+      <AddUserDialog
+    open={openDialog}
+    onClose={() => {
+        setOpenDialog(false);
+        setSelectedUser(null);
+    }}
+    role={roleName}
+    roleId={roleId}
+    user={selectedUser}
+/>
     </Box>
   );
 }

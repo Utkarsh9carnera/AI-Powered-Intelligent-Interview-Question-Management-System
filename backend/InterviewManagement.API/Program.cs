@@ -16,13 +16,16 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddScoped<ISpreadsheetService, SpreadsheetService>();
 // ==============================
 // Configuration
 // ==============================
-
+builder.Services.AddHttpClient<IGeminiService, GeminiService>();
 builder.Services.Configure<GoogleAuthSettings>(
     builder.Configuration.GetSection("GoogleAuthSettings"));
-
+   
+builder.Services.Configure<GeminiSettings>(
+    builder.Configuration.GetSection("GeminiSettings"));
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("JwtSettings"));
 
@@ -49,10 +52,12 @@ builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<ISearchHistoryService, SearchHistoryService>();
-
 // Authorization Handler
 builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+builder.Services.Configure<GroqSettings>(
+    builder.Configuration.GetSection("GroqSettings"));
 
+builder.Services.AddHttpClient<IGroqService, GroqService>();
 // ==============================
 // JWT Authentication
 // ==============================

@@ -1,5 +1,6 @@
 import {
   Box,
+  CircularProgress,
   List,
   ListItem,
   ListItemIcon,
@@ -8,17 +9,19 @@ import {
   Typography,
 } from "@mui/material";
 
+import { Link } from "react-router-dom";
+
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 
-const history = [
-  "Array in Java",
-  "HashMap in Java",
-  "Singleton Design Pattern",
-  "List vs Set in Java",
-  "Java OOPs Concepts",
-];
+import { useSearchHistory } from "../../hooks/useSearchHistory";
 
 function SearchHistory() {
+  const {
+    history,
+    loading,
+    error,
+  } = useSearchHistory();
+
   return (
     <Paper
       elevation={0}
@@ -46,9 +49,12 @@ function SearchHistory() {
         </Typography>
 
         <Typography
+          component={Link}
+          to="/search-history"
           sx={{
             color: "#2563EB",
             fontSize: 14,
+            textDecoration: "none",
             cursor: "pointer",
           }}
         >
@@ -56,31 +62,55 @@ function SearchHistory() {
         </Typography>
       </Box>
 
-      <List sx={{ p: 0 }}>
-        {history.map((item, index) => (
-          <ListItem
-            key={index}
-            sx={{
-              px: 0,
-            }}
-          >
-            <ListItemIcon
-              sx={{
-                minWidth: 34,
-              }}
-            >
-              <HistoryRoundedIcon
-                sx={{
-                  fontSize: 18,
-                  color: "#64748B",
-                }}
-              />
-            </ListItemIcon>
+      {loading && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            py: 2,
+          }}
+        >
+          <CircularProgress size={22} />
+        </Box>
+      )}
 
-            <ListItemText primary={item} />
-          </ListItem>
-        ))}
-      </List>
+      {!loading && error && (
+        <Typography color="error">
+          {error}
+        </Typography>
+      )}
+
+      {!loading && !error && (
+        <List sx={{ p: 0 }}>
+          {history
+            .slice(0, 5)
+            .map((item) => (
+              <ListItem
+                key={item.id}
+                sx={{
+                  px: 0,
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    minWidth: 34,
+                  }}
+                >
+                  <HistoryRoundedIcon
+                    sx={{
+                      fontSize: 18,
+                      color: "#64748B",
+                    }}
+                  />
+                </ListItemIcon>
+
+                <ListItemText
+                  primary={item.query}
+                />
+              </ListItem>
+            ))}
+        </List>
+      )}
     </Paper>
   );
 }

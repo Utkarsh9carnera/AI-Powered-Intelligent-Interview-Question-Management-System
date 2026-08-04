@@ -14,6 +14,7 @@ namespace InterviewManagement.API.Data
         public DbSet<RoleType> RoleTypes { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
         public DbSet<Question> Questions { get; set; }
+        public DbSet<SpreadsheetUpload> SpreadsheetUploads { get; set; }
         public DbSet<Metadata> Metadata { get; set; }
         public DbSet<SearchHistory> SearchHistories { get; set; }
         public DbSet<QuestionMetadata> QuestionMetadata { get; set; }
@@ -33,11 +34,21 @@ namespace InterviewManagement.API.Data
                 .HasOne(u => u.RoleType)
                 .WithMany(r => r.Users)
                 .HasForeignKey(u => u.RoleId);
+                modelBuilder.Entity<SpreadsheetUpload>()
+    .HasOne(s => s.UploadedByUser)
+    .WithMany()
+    .HasForeignKey(s => s.UploadedBy)
+    .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<RolePermission>()
                 .HasOne(r => r.RoleType)
                 .WithMany(r => r.RolePermissions)
                 .HasForeignKey(r => r.RoleId);
+                modelBuilder.Entity<Question>()
+    .HasOne(q => q.SpreadsheetUpload)
+    .WithMany(s => s.Questions)
+    .HasForeignKey(q => q.SpreadsheetUploadId)
+    .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

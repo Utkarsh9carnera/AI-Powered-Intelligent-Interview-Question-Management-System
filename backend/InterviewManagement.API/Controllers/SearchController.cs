@@ -4,6 +4,7 @@ using InterviewManagement.API.DTOs.Search;
 using InterviewManagement.API.Enums;
 using InterviewManagement.API.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace InterviewManagement.API.Controllers
 {
@@ -18,7 +19,10 @@ namespace InterviewManagement.API.Controllers
             _searchService = searchService;
         }
 
-        // POST: api/v1/search/questions
+        // ===========================================
+        // Existing Search
+        // ===========================================
+
         [PermissionAuthorize("Question", PermissionAction.View)]
         [HttpPost("questions")]
         public async Task<ActionResult<ApiResponse<SearchResultDto>>> SearchQuestions(
@@ -30,6 +34,31 @@ namespace InterviewManagement.API.Controllers
             {
                 Success = true,
                 Message = "Questions retrieved successfully.",
+                Data = result
+            });
+        }
+
+        // ===========================================
+        // AI Search
+        // ===========================================
+
+        [PermissionAuthorize("Question", PermissionAction.View)]
+        [HttpPost("ai")]
+        public async Task<ActionResult<ApiResponse<SearchResultDto>>> AiSearch(
+            [FromBody] AiSearchRequestDto request)
+        {
+            var userId = Guid.Parse(
+                User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+
+            var result = await _searchService.SearchByAiAsync(
+    request.Prompt,
+    userId,
+    request.MetadataIds);
+
+            return Ok(new ApiResponse<SearchResultDto>
+            {
+                Success = true,
+                Message = "AI search completed successfully.",
                 Data = result
             });
         }

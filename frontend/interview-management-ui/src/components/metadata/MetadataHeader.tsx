@@ -50,22 +50,22 @@ function MetadataHeader({
       />
 
       <InputBase
-        placeholder="Search metadata..."
-        value={search}
-        onChange={(e) =>
-          onSearchChange(e.target.value)
-        }
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            handleSearch();
-          }
-        }}
-        sx={{
-          ml: 2,
-          flex: 1,
-          fontSize: 16,
-        }}
-      />
+  placeholder="Search interview questions..."
+  value={search}
+  onChange={(e) =>
+    onSearchChange(e.target.value)
+  }
+  onKeyDown={(e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  }}
+  sx={{
+    ml: 2,
+    flex: 1,
+    fontSize: 16,
+  }}
+/>
 
       <IconButton
         onClick={handleSearch}

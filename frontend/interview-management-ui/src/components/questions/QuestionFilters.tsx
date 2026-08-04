@@ -6,6 +6,9 @@ import {
   Paper,
   Select,
 } from "@mui/material";
+import { useEffect, useState } from "react";
+import metadataService from "../../services/metadataService";
+import type { FilterOptions } from "../../types/metadata";
 
 import SearchIcon from "@mui/icons-material/Search";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
@@ -14,26 +17,61 @@ type QuestionFiltersProps = {
   search: string;
   onSearchChange: (value: string) => void;
 
-  topic: string;
-  onTopicChange: (value: string) => void;
+  organization: string;
+  onOrganizationChange: (value: string) => void;
 
-  difficulty: string;
-  onDifficultyChange: (value: string) => void;
+  Manager: string;
+  onManagerChange: (
+    value: string
+  ) => void;
+
+ 
 
   status: string;
-  onStatusChange: (value: string) => void;
+  onStatusChange: (
+    value: string
+  ) => void;
 };
 
 function QuestionFilters({
   search,
   onSearchChange,
-  topic,
-  onTopicChange,
-  difficulty,
-  onDifficultyChange,
+
+  organization,
+  onOrganizationChange,
+
+  Manager,
+  onManagerChange,
+
+ 
+
   status,
   onStatusChange,
 }: QuestionFiltersProps) {
+  const [filterOptions, setFilterOptions] =
+  useState<FilterOptions>({
+    organizations: [],
+    managers: [],
+    statuses: [],
+  });
+
+useEffect(() => {
+  const loadFilters = async () => {
+    try {
+      const response =
+        await metadataService.getFilterOptions();
+
+      setFilterOptions(response.data.data);
+    } catch (error) {
+      console.error(
+        "Failed to load filter options",
+        error
+      );
+    }
+  };
+
+  loadFilters();
+}, []);
   return (
     <Box
       sx={{
@@ -62,7 +100,7 @@ function QuestionFilters({
         />
 
         <InputBase
-          placeholder="Search by question title, topic or difficulty..."
+          placeholder="Search questions..."
           value={search}
           onChange={(e) =>
             onSearchChange(e.target.value)
@@ -74,97 +112,98 @@ function QuestionFilters({
         />
       </Paper>
 
-      <Select
-        value={topic}
-        onChange={(e) =>
-          onTopicChange(e.target.value)
-        }
-        size="small"
-        sx={{
-          width: 160,
-          height: 48,
-        }}
-      >
+           <Select
+  value={organization}
+  displayEmpty
+  renderValue={(selected) =>
+    selected || "Organization"
+  }
+  onChange={(e) =>
+    onOrganizationChange(e.target.value)
+  }
+  size="small"
+  sx={{
+    width: 180,
+    height: 48,
+  }}
+>
         <MenuItem value="">
-          All Topics
+          All Organizations
         </MenuItem>
 
-        <MenuItem value="Java">
-          Java
-        </MenuItem>
-
-        <MenuItem value="React">
-          React
-        </MenuItem>
-
-        <MenuItem value="SQL">
-          SQL
-        </MenuItem>
+        {filterOptions.organizations.map(org => (
+  <MenuItem key={org} value={org}>
+    {org}
+  </MenuItem>
+))}
       </Select>
 
-      <Select
-        value={difficulty}
-        onChange={(e) =>
-          onDifficultyChange(e.target.value)
-        }
-        size="small"
-        sx={{
-          width: 170,
-          height: 48,
-        }}
-      >
+     <Select
+  value={Manager}
+  displayEmpty
+  renderValue={(selected) =>
+    selected || "Manager"
+  }
+  onChange={(e) =>
+    onManagerChange(e.target.value)
+  }
+  size="small"
+  sx={{
+    width: 180,
+    height: 48,
+  }}
+>
         <MenuItem value="">
-          All Difficulty
+          All Managers
         </MenuItem>
 
-        <MenuItem value="Easy">
-          Easy
-        </MenuItem>
-
-        <MenuItem value="Medium">
-          Medium
-        </MenuItem>
-
-        <MenuItem value="Hard">
-          Hard
-        </MenuItem>
+        {filterOptions.managers.map(manager => (
+  <MenuItem key={manager} value={manager}>
+    {manager}
+  </MenuItem>
+))}
       </Select>
 
-      <Select
-        value={status}
-        onChange={(e) =>
-          onStatusChange(e.target.value)
-        }
-        size="small"
-        sx={{
-          width: 150,
-          height: 48,
-        }}
-      >
+      
+
+      
+
+      
+
+      
+     <Select
+  value={status}
+  displayEmpty
+  renderValue={(selected) => {
+    if (selected === "") return "Status";
+    return selected === "true"
+      ? "Active"
+      : "Inactive";
+  }}
+  onChange={(e) =>
+    onStatusChange(e.target.value)
+  }
+  size="small"
+  sx={{
+    width: 150,
+    height: 48,
+  }}
+>
         <MenuItem value="">
           All Status
         </MenuItem>
 
-        <MenuItem value="true">
-          Active
-        </MenuItem>
-
-        <MenuItem value="false">
-          Inactive
-        </MenuItem>
+        {filterOptions.statuses.map(status => (
+  <MenuItem
+    key={status}
+    value={status === "Active" ? "true" : "false"}
+  >
+    {status}
+  </MenuItem>
+))}
       </Select>
 
-      <Button
-        variant="outlined"
-        startIcon={<FilterAltOutlinedIcon />}
-        sx={{
-          height: 48,
-          px: 3,
-          borderRadius: 2,
-        }}
-      >
-        FILTER
-      </Button>
+      
     </Box>
   );
 }

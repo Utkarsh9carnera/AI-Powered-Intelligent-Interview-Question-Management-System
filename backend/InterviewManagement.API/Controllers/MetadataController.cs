@@ -47,6 +47,34 @@ public class MetadataController : ControllerBase
             Data = metadata
         });
     }
+    [PermissionAuthorize("Metadata", PermissionAction.View)]
+[HttpGet("filter-options")]
+public async Task<ActionResult<ApiResponse<FilterOptionsDto>>> GetFilterOptions()
+{
+    var result = new FilterOptionsDto
+    {
+        Organizations = await _context.Metadata
+            .Where(m => m.Type == "Organization")
+            .Select(m => m.Value)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync(),
+
+        Managers = await _context.Metadata
+            .Where(m => m.Type == "Manager")
+            .Select(m => m.Value)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToListAsync()
+    };
+
+    return Ok(new ApiResponse<FilterOptionsDto>
+    {
+        Success = true,
+        Message = "Filter options retrieved successfully.",
+        Data = result
+    });
+}
 
     // GET: api/v1/metadata/{id}
     [PermissionAuthorize("Metadata", PermissionAction.View)]

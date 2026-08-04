@@ -17,6 +17,7 @@ import {
 
 import type { Question } from "../../types/question";
 import { useMetadata } from "../../hooks/useMetadata";
+
 import type {
   CreateQuestionRequest,
   UpdateQuestionRequest,
@@ -54,14 +55,34 @@ function QuestionDialog({
 
   const [answer, setAnswer] =
     useState("");
+    const [codeExample, setCodeExample] = useState("");
 
-  const [selectedTopic, setSelectedTopic] =
+  const [selectedOrganization, setSelectedOrganization] =
+    useState("");
+
+  const [
+    selectedManager,
+    setSelectedManager,
+  ] = useState("");
+
+  const [
+    selectedProgrammingLanguage,
+    setSelectedProgrammingLanguage,
+  ] = useState("");
+
+  const [selectedFramework, setSelectedFramework] =
+    useState("");
+
+  const [selectedConcept, setSelectedConcept] =
     useState("");
 
   const [
     selectedDifficulty,
     setSelectedDifficulty,
   ] = useState("");
+
+  const [selectedLibrary, setSelectedLibrary] =
+    useState("");
 
   const [saving, setSaving] =
     useState(false);
@@ -70,44 +91,102 @@ function QuestionDialog({
     title: false,
     description: false,
     answer: false,
-    topic: false,
+    organization: false,
+    Manager: false,
+    
+    concept: false,
     difficulty: false,
+    
   });
 
   useEffect(() => {
     if (question) {
       setTitle(question.title);
-      setDescription(
-        question.description
-      );
+      setDescription(question.description);
       setAnswer(question.answer);
-      setSelectedTopic(
-        question.topic
+setCodeExample(question.codeExample ?? "");
+      setSelectedOrganization(
+        question.organization
       );
+
+      setSelectedManager(
+        question.manager
+      );
+
+      setSelectedProgrammingLanguage(
+        question.programmingLanguage
+      );
+
+      setSelectedFramework(
+        question.framework
+      );
+
+      setSelectedConcept(
+        question.concept
+      );
+
       setSelectedDifficulty(
         question.difficulty
+      );
+
+      setSelectedLibrary(
+        question.library
       );
     } else {
       setTitle("");
       setDescription("");
       setAnswer("");
-      setSelectedTopic("");
+setCodeExample("");
+      setSelectedOrganization("");
+
+      setSelectedManager("");
+
+      setSelectedProgrammingLanguage("");
+
+      setSelectedFramework("");
+
+      setSelectedConcept("");
+
       setSelectedDifficulty("");
+
+      setSelectedLibrary("");
     }
 
     setErrors({
       title: false,
       description: false,
       answer: false,
-      topic: false,
+      organization: false,
+      Manager: false,
+      
+      concept: false,
       difficulty: false,
     });
 
     setSaving(false);
   }, [question, open]);
 
-  const topics = metadata.filter(
-    (m) => m.type === "Topic"
+  const organizations = metadata.filter(
+    (m) => m.type === "Organization"
+  );
+
+  const Managers = metadata.filter(
+    (m) => m.type === "Manager"
+  );
+
+  const programmingLanguages =
+    metadata.filter(
+      (m) =>
+        m.type ===
+        "Programming Language"
+    );
+
+  const frameworks = metadata.filter(
+    (m) => m.type === "Framework"
+  );
+
+  const concepts = metadata.filter(
+    (m) => m.type === "Concept"
   );
 
   const difficulties =
@@ -116,15 +195,27 @@ function QuestionDialog({
         m.type === "Difficulty"
     );
 
+  const libraries = metadata.filter(
+    (m) => m.type === "Library"
+  );
+
   const handleSave = async () => {
     const validation = {
       title: title.trim() === "",
       description:
         description.trim() === "",
       answer: answer.trim() === "",
-      topic: selectedTopic === "",
+      organization:
+        selectedOrganization === "",
+      Manager:
+        selectedManager === "",
+      
+     
+      concept:
+        selectedConcept === "",
       difficulty:
         selectedDifficulty === "",
+      
     };
 
     setErrors(validation);
@@ -137,32 +228,36 @@ function QuestionDialog({
       return;
     }
 
-    const metadataIds =
-      metadata
-        .filter(
-          (m) =>
-            m.value ===
-              selectedTopic ||
-            m.value ===
-              selectedDifficulty
-        )
-        .map((m) => m.id);
+    const selectedValues = [
+  selectedOrganization,
+  selectedManager,
+  selectedConcept,
+  selectedDifficulty,
+  selectedProgrammingLanguage,
+  selectedFramework,
+  selectedLibrary,
+].filter(Boolean);
+
+const metadataIds = metadata
+  .filter((m) => selectedValues.includes(m.value))
+  .map((m) => m.id);
 
     const payload = question
-      ? ({
-          title,
-          description,
-          answer,
-          metadataIds,
-        } as UpdateQuestionRequest)
-      : ({
-          title,
-          description,
-          answer,
-          createdBy:
-            createdBy ?? "",
-          metadataIds,
-        } as CreateQuestionRequest);
+  ? ({
+      title,
+      description,
+      answer,
+      codeExample,
+      metadataIds,
+    } as UpdateQuestionRequest)
+  : ({
+      title,
+      description,
+      answer,
+      codeExample,
+      createdBy: createdBy ?? "",
+      metadataIds,
+    } as CreateQuestionRequest);
 
     try {
       setSaving(true);
@@ -174,12 +269,13 @@ function QuestionDialog({
   };
 
   const isFormValid =
-    title.trim() !== "" &&
-    description.trim() !== "" &&
-    answer.trim() !== "" &&
-    selectedTopic !== "" &&
-    selectedDifficulty !== "";
-
+  title.trim() !== "" &&
+  description.trim() !== "" &&
+  answer.trim() !== "" &&
+  selectedOrganization !== "" &&
+  selectedManager !== "" &&
+  selectedConcept !== "" &&
+  selectedDifficulty !== "";
   return (
     <Dialog
       open={open}
@@ -198,17 +294,13 @@ function QuestionDialog({
       <DialogContent>
         <Stack
           spacing={3}
-          sx={{
-            mt: 2,
-          }}
+          sx={{ mt: 2 }}
         >
           <TextField
             label="Question Title *"
             value={title}
             onChange={(e) =>
-              setTitle(
-                e.target.value
-              )
+              setTitle(e.target.value)
             }
             error={errors.title}
             helperText={
@@ -242,9 +334,7 @@ function QuestionDialog({
             label="Answer *"
             value={answer}
             onChange={(e) =>
-              setAnswer(
-                e.target.value
-              )
+              setAnswer(e.target.value)
             }
             error={errors.answer}
             helperText={
@@ -256,39 +346,219 @@ function QuestionDialog({
             rows={5}
             fullWidth
           />
-
+<TextField
+  label="Code Example"
+  value={codeExample}
+  onChange={(e) =>
+    setCodeExample(e.target.value)
+  }
+  multiline
+  rows={8}
+  fullWidth
+/>
           <FormControl
             fullWidth
-            error={errors.topic}
+            error={
+              errors.organization
+            }
           >
             <InputLabel>
-              Topic *
+              Organization *
             </InputLabel>
 
             <Select
-              value={selectedTopic}
-              label="Topic *"
+              value={
+                selectedOrganization
+              }
+              label="Organization *"
               onChange={(e) =>
-                setSelectedTopic(
+                setSelectedOrganization(
                   e.target.value
                 )
               }
             >
-              {topics.map((topic) => (
-                <MenuItem
-                  key={topic.id}
-                  value={topic.value}
-                >
-                  {topic.value}
-                </MenuItem>
-              ))}
+              {organizations.map(
+                (organization) => (
+                  <MenuItem
+                    key={
+                      organization.id
+                    }
+                    value={
+                      organization.value
+                    }
+                  >
+                    {
+                      organization.value
+                    }
+                  </MenuItem>
+                )
+              )}
             </Select>
 
             <FormHelperText>
-              {errors.topic
-                ? "Please select a topic."
+              {errors.organization
+                ? "Please select an organization."
                 : ""}
             </FormHelperText>
+          </FormControl>
+
+          <FormControl
+            fullWidth
+            error={
+              errors.Manager
+            }
+          >
+            <InputLabel>
+              Manager *
+            </InputLabel>
+
+            <Select
+              value={
+                selectedManager
+              }
+              label="Manager *"
+              onChange={(e) =>
+                setSelectedManager(
+                  e.target.value
+                )
+              }
+            >
+              {Managers.map(
+                (manager) => (
+                  <MenuItem
+                    key={manager.id}
+                    value={
+                      manager.value
+                    }
+                  >
+                    {manager.value}
+                  </MenuItem>
+                )
+              )}
+            </Select>
+
+            <FormHelperText>
+              {errors.Manager
+                ? "Please select a Manager."
+                : ""}
+            </FormHelperText>
+          </FormControl>
+                    <FormControl
+            fullWidth
+            error={false}
+          >
+            <InputLabel>
+              Programming Language *
+            </InputLabel>
+
+            <Select
+              value={
+                selectedProgrammingLanguage
+              }
+              label="Programming Language *"
+              onChange={(e) =>
+                setSelectedProgrammingLanguage(
+                  e.target.value
+                )
+              }
+            >
+              {programmingLanguages.map(
+                (language) => (
+                  <MenuItem
+                    key={language.id}
+                    value={
+                      language.value
+                    }
+                  >
+                    {language.value}
+                  </MenuItem>
+                )
+              )}
+            </Select>
+
+            <FormHelperText />
+          </FormControl>
+
+          <FormControl
+            fullWidth
+            error={false}
+          >
+            <InputLabel>
+              Framework *
+            </InputLabel>
+
+            <Select
+              value={
+                selectedFramework
+              }
+              label="Framework *"
+              onChange={(e) =>
+                setSelectedFramework(
+                  e.target.value
+                )
+              }
+            >
+              {frameworks.map(
+                (framework) => (
+                  <MenuItem
+                    key={
+                      framework.id
+                    }
+                    value={
+                      framework.value
+                    }
+                  >
+                    {
+                      framework.value
+                    }
+                  </MenuItem>
+                )
+              )}
+            </Select>
+
+            <FormHelperText />
+          </FormControl>
+
+          <FormControl
+            fullWidth
+            error={
+              errors.concept
+            }
+          >
+            <InputLabel>
+              Concept *
+            </InputLabel>
+
+            <Select
+              value={
+                selectedConcept
+              }
+              label="Concept *"
+              onChange={(e) =>
+                setSelectedConcept(
+                  e.target.value
+                )
+              }
+            >
+              {concepts.map(
+                (concept) => (
+                  <MenuItem
+                    key={
+                      concept.id
+                    }
+                    value={
+                      concept.value
+                    }
+                  >
+                    {
+                      concept.value
+                    }
+                  </MenuItem>
+                )
+              )}
+            </Select>
+
+            <FormHelperText />
           </FormControl>
 
           <FormControl
@@ -337,6 +607,37 @@ function QuestionDialog({
                 ? "Please select a difficulty."
                 : ""}
             </FormHelperText>
+          </FormControl>
+                    <FormControl
+  fullWidth
+  error={false}
+>
+            <InputLabel>
+              Library *
+            </InputLabel>
+
+            <Select
+              value={selectedLibrary}
+              label="Library *"
+              onChange={(e) =>
+                setSelectedLibrary(
+                  e.target.value
+                )
+              }
+            >
+              {libraries.map(
+                (library) => (
+                  <MenuItem
+                    key={library.id}
+                    value={library.value}
+                  >
+                    {library.value}
+                  </MenuItem>
+                )
+              )}
+            </Select>
+
+            <FormHelperText />
           </FormControl>
         </Stack>
       </DialogContent>

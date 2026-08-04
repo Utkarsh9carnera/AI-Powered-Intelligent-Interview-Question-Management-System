@@ -19,9 +19,15 @@ import type { User } from "../../types/user";
 
 type UserTableProps = {
   users: User[];
+  onEdit: (user: User) => void;
+  onDelete: (user: User) => void;
 };
-
-function UserTable({ users }: UserTableProps) {
+function UserTable({
+  users,
+  onEdit,
+  onDelete,
+}: UserTableProps) {
+  console.log(users);
   return (
     <Paper
       elevation={0}
@@ -62,17 +68,17 @@ function UserTable({ users }: UserTableProps) {
                     alignItems: "center",
                   }}
                 >
-                  <Avatar>
-                    {user.firstName.charAt(0)}
-                  </Avatar>
+                 <Avatar>
+  {user.name.charAt(0)}
+</Avatar>
 
-                  <Typography
-                    sx={{
-                      fontWeight: 600,
-                    }}
-                  >
-                    {user.firstName} {user.lastName}
-                  </Typography>
+<Typography
+  sx={{
+    fontWeight: 600,
+  }}
+>
+  {user.name}
+</Typography>
                 </Stack>
               </TableCell>
 
@@ -91,19 +97,25 @@ function UserTable({ users }: UserTableProps) {
               </TableCell>
 
               <TableCell>
-                {user.lastLogin
-                  ? new Date(user.lastLogin).toLocaleDateString()
-                  : "Never"}
+                {user.lastLoginAt
+  ? new Date(user.lastLoginAt).toLocaleDateString()
+  : "Never"}
               </TableCell>
 
               <TableCell align="center">
-                <IconButton color="primary">
-                  <EditOutlinedIcon />
-                </IconButton>
+                <IconButton
+    color="primary"
+    onClick={() => onEdit(user)}
+>
+    <EditOutlinedIcon />
+</IconButton>
 
-                <IconButton color="error">
-                  <DeleteOutlineRoundedIcon />
-                </IconButton>
+                <IconButton
+    color="error"
+    onClick={() => onDelete(user)}
+>
+    <DeleteOutlineRoundedIcon />
+</IconButton>
               </TableCell>
             </TableRow>
           ))}

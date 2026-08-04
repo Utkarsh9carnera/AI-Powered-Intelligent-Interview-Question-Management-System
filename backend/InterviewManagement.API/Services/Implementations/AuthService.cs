@@ -41,7 +41,7 @@ private readonly IGoogleAuthService _googleAuthService;
         throw new Exception("User is inactive.");
     }
 
-    user.LastLogin = DateTime.UtcNow;
+    user.LastLoginAt = DateTime.UtcNow;
 
     await _context.SaveChangesAsync();
 Console.WriteLine("==================================");
@@ -56,7 +56,7 @@ Console.WriteLine("==================================");
     Token = token,
     ExpiresAt = DateTime.UtcNow.AddMinutes(120),
     UserId = user.Id,
-    FullName = $"{user.FirstName} {user.LastName}",
+    FullName = user.Name,
     Email = user.Email,
     Role = user.RoleType?.RoleName ?? string.Empty,
     ProfilePicture = googleUser.Picture

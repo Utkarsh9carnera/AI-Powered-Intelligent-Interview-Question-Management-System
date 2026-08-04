@@ -25,7 +25,7 @@ namespace InterviewManagement.API.Services.Implementations
                 new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new(JwtRegisteredClaimNames.Email, user.Email),
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+                new(ClaimTypes.Name, user.Name),
                 new(ClaimTypes.Email, user.Email)
             };
 

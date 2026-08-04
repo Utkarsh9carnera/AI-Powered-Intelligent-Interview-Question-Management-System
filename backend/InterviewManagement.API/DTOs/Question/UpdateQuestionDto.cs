@@ -14,7 +14,7 @@ namespace InterviewManagement.API.DTOs.Question
 
         [Required]
         public string Answer { get; set; } = string.Empty;
-
+public string? CodeExample { get; set; }
         // Replace all metadata associations
         public List<Guid> MetadataIds { get; set; } = new();
     }

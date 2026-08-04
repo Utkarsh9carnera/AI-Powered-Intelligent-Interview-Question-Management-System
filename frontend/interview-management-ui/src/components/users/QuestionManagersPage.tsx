@@ -1,4 +1,4 @@
-import UsersPage from "./UsersPage";
+import UsersPage from "../../pages/Users/components/UsersPage";
 
 function QuestionManagersPage() {
   return (

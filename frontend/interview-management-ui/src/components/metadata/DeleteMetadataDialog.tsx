@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   Button,
   Dialog,
@@ -11,11 +13,8 @@ import type { Metadata } from "../../types/metadata";
 
 type DeleteMetadataDialogProps = {
   open: boolean;
-
   metadata?: Metadata;
-
   onClose: () => void;
-
   onConfirm: () => Promise<void>;
 };
 
@@ -25,10 +24,32 @@ function DeleteMetadataDialog({
   onClose,
   onConfirm,
 }: DeleteMetadataDialogProps) {
+  const [deleting, setDeleting] =
+    useState(false);
+
+  const handleDelete =
+    async () => {
+      try {
+        setDeleting(true);
+
+        await onConfirm();
+
+        onClose();
+      } finally {
+        setDeleting(false);
+      }
+    };
+
+  const handleClose = () => {
+    if (deleting) return;
+
+    onClose();
+  };
+
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       maxWidth="xs"
       fullWidth
     >
@@ -38,8 +59,8 @@ function DeleteMetadataDialog({
 
       <DialogContent>
         <Typography>
-          Are you sure you want to delete
-          metadata{" "}
+          Are you sure you want to
+          delete metadata{" "}
           <strong>
             "{metadata?.value}"
           </strong>
@@ -50,24 +71,36 @@ function DeleteMetadataDialog({
           variant="body2"
           sx={{
             mt: 2,
-            color: "text.secondary",
+            color:
+              "text.secondary",
           }}
         >
-          This action cannot be undone.
+          This action cannot be
+          undone.
         </Typography>
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>
+        <Button
+          onClick={
+            handleClose
+          }
+          disabled={deleting}
+        >
           Cancel
         </Button>
 
         <Button
           color="error"
           variant="contained"
-          onClick={onConfirm}
+          onClick={
+            handleDelete
+          }
+          disabled={deleting}
         >
-          Delete
+          {deleting
+            ? "Deleting..."
+            : "Delete"}
         </Button>
       </DialogActions>
     </Dialog>

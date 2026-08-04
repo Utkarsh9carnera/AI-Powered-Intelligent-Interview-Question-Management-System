@@ -8,197 +8,163 @@ import {
   TableHead,
   TableRow,
   Typography,
+  Pagination,
+  Stack,
 } from "@mui/material";
 
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import MoreVertOutlinedIcon from "@mui/icons-material/MoreVertOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
+
 import type { Question } from "../../types/question";
 
 type QuestionTableProps = {
   questions: Question[];
-
+  pageNumber: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
   onEdit: (question: Question) => void;
-
   onDelete: (question: Question) => void;
 };
 
 function QuestionTable({
   questions,
+  pageNumber,
+  totalPages,
+  onPageChange,
   onEdit,
   onDelete,
 }: QuestionTableProps) {
-  const difficultyColor = (
-    difficulty: string
-  ) => {
-    switch (difficulty) {
-      case "Easy":
-        return {
-          bgcolor: "#DCFCE7",
-          color: "#15803D",
-        };
-
-      case "Medium":
-        return {
-          bgcolor: "#FEF3C7",
-          color: "#B45309",
-        };
-
-      default:
-        return {
-          bgcolor: "#FEE2E2",
-          color: "#DC2626",
-        };
-    }
-  };
-
   return (
-    <Paper
-      elevation={2}
-      sx={{
-        borderRadius: 3,
-        overflow: "hidden",
-      }}
-    >
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>
-              Question Title
-            </TableCell>
-
-            <TableCell>
-              Topic
-            </TableCell>
-
-            <TableCell>
-              Difficulty
-            </TableCell>
-
-            <TableCell>
-              Status
-            </TableCell>
-
-            <TableCell>
-              Created On
-            </TableCell>
-
-            <TableCell>
-              Created By
-            </TableCell>
-
-            <TableCell align="center">
-              Actions
-            </TableCell>
-          </TableRow>
-        </TableHead>
-
-        <TableBody>
-          {questions.length === 0 ? (
+    <>
+      <Paper
+        elevation={2}
+        sx={{
+          borderRadius: 3,
+          overflow: "hidden",
+        }}
+      >
+        <Table>
+          <TableHead>
             <TableRow>
-              <TableCell
-                colSpan={7}
-                align="center"
-                sx={{
-                  py: 6,
-                }}
-              >
-                <Typography
-                  sx={{
-                    color: "#64748B",
-                  }}
-                >
-                  No questions found.
-                </Typography>
+              <TableCell>Question Title</TableCell>
+
+              <TableCell>Organization</TableCell>
+
+              <TableCell>Manager</TableCell>
+
+              <TableCell>Status</TableCell>
+
+              <TableCell>Created By</TableCell>
+
+              <TableCell align="center">
+                Actions
               </TableCell>
             </TableRow>
-          ) : (
-            questions.map((question) => (
-              <TableRow key={question.id}>
-                <TableCell>
-                  {question.title}
-                </TableCell>
+          </TableHead>
 
-                <TableCell>
-                  <Chip
-                    label={question.topic}
-                    size="small"
-                    sx={{
-                      bgcolor: "#EEF2FF",
-                      color: "#2563EB",
-                    }}
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <Chip
-                    label={question.difficulty}
-                    size="small"
-                    sx={difficultyColor(
-                      question.difficulty
-                    )}
-                  />
-                </TableCell>
-
-                <TableCell>
-                  <Chip
-                    label={
-                      question.isActive
-                        ? "Active"
-                        : "Inactive"
-                    }
-                    size="small"
-                    sx={{
-                      bgcolor:
-                        question.isActive
-                          ? "#DCFCE7"
-                          : "#FEE2E2",
-                      color:
-                        question.isActive
-                          ? "#15803D"
-                          : "#DC2626",
-                    }}
-                  />
-                </TableCell>
-
-                <TableCell>
-                  {new Date(
-                    question.createdAt
-                  ).toLocaleDateString()}
-                </TableCell>
-
-                <TableCell>
-                  {question.createdByName}
-                </TableCell>
-
-                <TableCell align="center">
-                  <IconButton
-  size="small"
-  onClick={() => onEdit(question)}
->
-  <EditOutlinedIcon fontSize="small" />
-</IconButton>
-
-<IconButton
-  size="small"
-  color="error"
-  onClick={() => onDelete(question)}
->
-  <DeleteOutlineOutlinedIcon
-    fontSize="small"
-  />
-</IconButton>
-
-                  <IconButton size="small">
-                    
-                  </IconButton>
+          <TableBody>
+            {questions.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  align="center"
+                  sx={{ py: 6 }}
+                >
+                  <Typography sx={{ color: "#64748B" }}>
+                    No questions found.
+                  </Typography>
                 </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </Paper>
+            ) : (
+              questions.map((question) => (
+                <TableRow key={question.id}>
+                  <TableCell
+                    sx={{
+                      maxWidth: 320,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                    title={question.title}
+                  >
+                    {question.title}
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip
+                      label={question.organization}
+                      size="small"
+                      sx={{
+                        bgcolor: "#EEF2FF",
+                        color: "#2563EB",
+                      }}
+                    />
+                  </TableCell>
+
+                  <TableCell>
+                    {question.manager}
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip
+                      label={
+                        question.isActive
+                          ? "Active"
+                          : "Inactive"
+                      }
+                      size="small"
+                      sx={{
+                        bgcolor: question.isActive
+                          ? "#DCFCE7"
+                          : "#FEE2E2",
+                        color: question.isActive
+                          ? "#15803D"
+                          : "#DC2626",
+                      }}
+                    />
+                  </TableCell>
+
+                  <TableCell>
+                    {question.createdByName}
+                  </TableCell>
+
+                  <TableCell align="center">
+                    <IconButton
+                      size="small"
+                      onClick={() => onEdit(question)}
+                    >
+                      <EditOutlinedIcon fontSize="small" />
+                    </IconButton>
+
+                    <IconButton
+                      size="small"
+                      color="error"
+                      onClick={() => onDelete(question)}
+                    >
+                      <DeleteOutlineOutlinedIcon fontSize="small" />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </Paper>
+
+      <Stack
+        sx={{
+          mt: 3,
+          alignItems: "center",
+        }}
+      >
+        <Pagination
+          page={pageNumber}
+          count={totalPages}
+          color="primary"
+          onChange={(_, page) => onPageChange(page)}
+        />
+      </Stack>
+    </>
   );
 }
 

@@ -10,7 +10,9 @@ namespace InterviewManagement.API.Models
 
         public string Description { get; set; } = string.Empty;
 
-        public string Answer { get; set; } = string.Empty;
+        public string? Answer { get; set; }
+
+        public string? CodeExample { get; set; }
 
         public Guid CreatedBy { get; set; }
 
@@ -23,6 +25,12 @@ namespace InterviewManagement.API.Models
 
         public bool IsDeleted { get; set; } = false;
 
-        public ICollection<QuestionMetadata> QuestionMetadata { get; set; } = new List<QuestionMetadata>();
+        // Nullable for manually created questions
+        public Guid? SpreadsheetUploadId { get; set; }
+
+        public SpreadsheetUpload? SpreadsheetUpload { get; set; }
+
+        public ICollection<QuestionMetadata> QuestionMetadata { get; set; }
+            = new List<QuestionMetadata>();
     }
 }

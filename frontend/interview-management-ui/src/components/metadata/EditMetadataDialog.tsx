@@ -6,6 +6,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   Stack,
   TextField,
 } from "@mui/material";
@@ -42,6 +46,9 @@ function EditMetadataDialog({
     setDescription,
   ] = useState("");
 
+  const [saving, setSaving] =
+    useState(false);
+
   useEffect(() => {
     if (metadata) {
       setType(metadata.type);
@@ -54,19 +61,36 @@ function EditMetadataDialog({
 
   const handleSave =
     async () => {
-      await onSave({
-        type,
-        value,
-        description,
-      });
+      if (
+        !type.trim() ||
+        !value.trim()
+      )
+        return;
 
-      onClose();
+      try {
+        setSaving(true);
+
+        await onSave({
+          type: type.trim(),
+          value: value.trim(),
+          description:
+            description.trim(),
+        });
+
+        onClose();
+      } finally {
+        setSaving(false);
+      }
     };
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={
+        saving
+          ? undefined
+          : onClose
+      }
       fullWidth
       maxWidth="sm"
     >
@@ -81,18 +105,56 @@ function EditMetadataDialog({
             mt: 2,
           }}
         >
-          <TextField
-            label="Type"
-            value={type}
-            onChange={(e) =>
-              setType(
-                e.target.value
-              )
-            }
-          />
+          <FormControl
+            fullWidth
+            required
+          >
+            <InputLabel>
+              Type
+            </InputLabel>
+
+            <Select
+              value={type}
+              label="Type"
+              onChange={(e) =>
+                setType(
+                  e.target.value
+                )
+              }
+            >
+              <MenuItem value="Topic">
+                Topic
+              </MenuItem>
+
+              <MenuItem value="Difficulty">
+                Difficulty
+              </MenuItem>
+
+              <MenuItem value="Organization">
+                Organization
+              </MenuItem>
+
+              <MenuItem value="Programming Language">
+                Programming Language
+              </MenuItem>
+
+              <MenuItem value="Experience Level">
+                Experience Level
+              </MenuItem>
+
+              <MenuItem value="Technology">
+                Technology
+              </MenuItem>
+                            <MenuItem value="Department">
+                Department
+              </MenuItem>
+            </Select>
+          </FormControl>
 
           <TextField
             label="Value"
+            required
+            fullWidth
             value={value}
             onChange={(e) =>
               setValue(
@@ -103,6 +165,7 @@ function EditMetadataDialog({
 
           <TextField
             label="Description"
+            fullWidth
             multiline
             rows={3}
             value={description}
@@ -118,6 +181,7 @@ function EditMetadataDialog({
       <DialogActions>
         <Button
           onClick={onClose}
+          disabled={saving}
         >
           Cancel
         </Button>
@@ -125,8 +189,15 @@ function EditMetadataDialog({
         <Button
           variant="contained"
           onClick={handleSave}
+          disabled={
+            saving ||
+            !type.trim() ||
+            !value.trim()
+          }
         >
-          Update
+          {saving
+            ? "Updating..."
+            : "Update"}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,51 +1,31 @@
 import {
   Box,
+  CircularProgress,
   MenuItem,
   Select,
   Typography,
 } from "@mui/material";
 
-import { useSearchParams } from "react-router-dom";
-
 import SearchResultCard from "./SearchResultCard";
+import type { SearchResult } from "../../services/searchService";
+type SearchResultsProps = {
+  results: SearchResult[];
+  totalRecords: number;
+  loading: boolean;
+  error: string;
 
-const questions = [
-  {
-    title: "What is an array in Java?",
-    topic: "Core Java",
-    difficulty: "Easy" as const,
-  },
-  {
-    title: "How do you declare and initialize an array in Java?",
-    topic: "Core Java",
-    difficulty: "Easy" as const,
-  },
-  {
-    title: "What is the difference between Array and ArrayList?",
-    topic: "Core Java",
-    difficulty: "Medium" as const,
-  },
-  {
-    title: "How do you find the largest element in an array?",
-    topic: "Arrays",
-    difficulty: "Medium" as const,
-  },
-  {
-    title: "How do you reverse an array?",
-    topic: "Arrays",
-    difficulty: "Easy" as const,
-  },
-  {
-    title: "How do you remove an element from an array?",
-    topic: "Arrays",
-    difficulty: "Medium" as const,
-  },
-];
+  sortBy: string;
+  onSortChange: (value: string) => void;
+};
 
-function SearchResults() {
-  const [searchParams] = useSearchParams();
-
-const query = searchParams.get("q") || "";
+function SearchResults({
+  results,
+  totalRecords,
+  loading,
+  error,
+  sortBy,
+  onSortChange,
+}: SearchResultsProps) {
   return (
     <Box>
       <Box
@@ -62,7 +42,7 @@ const query = searchParams.get("q") || "";
             fontWeight: 600,
           }}
         >
-          Found {questions.length} results for{" "}
+          Found {totalRecords} results for{" "}
           <Box
             component="span"
             sx={{
@@ -70,7 +50,7 @@ const query = searchParams.get("q") || "";
               fontWeight: 700,
             }}
           >
-            {query || "All Questions"}
+            All Questions
           </Box>
         </Typography>
 
@@ -90,38 +70,74 @@ const query = searchParams.get("q") || "";
           </Typography>
 
           <Select
-            size="small"
-            defaultValue="Relevance"
-            sx={{
-              bgcolor: "#FFFFFF",
-              width: 150,
-              borderRadius: 2,
-            }}
-          >
-            <MenuItem value="Relevance">
-              Relevance
-            </MenuItem>
+  value={sortBy}
+  onChange={(e) =>
+    onSortChange(e.target.value)
+  }
+  size="small"
+  sx={{ minWidth: 140 }}
+>
+  <MenuItem value="Relevance">
+    Relevance
+  </MenuItem>
 
-            <MenuItem value="Newest">
-              Newest
-            </MenuItem>
+  <MenuItem value="Newest">
+    Newest
+  </MenuItem>
 
-            <MenuItem value="Oldest">
-              Oldest
-            </MenuItem>
-          </Select>
+  <MenuItem value="Oldest">
+    Oldest
+  </MenuItem>
+</Select>
         </Box>
       </Box>
 
-      {questions.map((question, index) => (
-        <SearchResultCard
-          key={index}
-          number={index + 1}
-          title={question.title}
-          topic={question.topic}
-          difficulty={question.difficulty}
-        />
-      ))}
+      {loading && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: 6,
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      )}
+
+      {!loading && error && (
+        <Typography color="error">
+          {error}
+        </Typography>
+      )}
+
+      {!loading &&
+        !error &&
+        results.map(
+          (question: any, index: number) => (
+            <SearchResultCard
+              key={question.questionId}
+              id={question.questionId}
+              number={index + 1}
+              title={question.title}
+              topic={
+                question.metadata.find(
+                  (m: any) =>
+                    m.type === "Topic"
+                )?.value ?? "-"
+              }
+              difficulty={
+                (question.metadata.find(
+                  (m: any) =>
+                    m.type ===
+                    "Difficulty"
+                )?.value as
+                  | "Easy"
+                  | "Medium"
+                  | "Hard") ?? "Easy"
+              }
+            />
+          )
+        )}
     </Box>
   );
 }

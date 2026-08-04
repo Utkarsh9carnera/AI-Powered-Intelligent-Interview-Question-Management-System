@@ -1,15 +1,15 @@
+import { useNavigate } from "react-router-dom";
+
 import {
   Box,
   Card,
   CardContent,
   Chip,
-  IconButton,
   Typography,
 } from "@mui/material";
 
-import BookmarkBorderRoundedIcon from "@mui/icons-material/BookmarkBorderRounded";
-
 type SearchResultCardProps = {
+  id: string;
   number: number;
   title: string;
   topic: string;
@@ -17,11 +17,14 @@ type SearchResultCardProps = {
 };
 
 function SearchResultCard({
+  id,
   number,
   title,
   topic,
   difficulty,
 }: SearchResultCardProps) {
+  const navigate = useNavigate();
+
   const difficultyColor =
     difficulty === "Easy"
       ? "#16A34A"
@@ -39,61 +42,58 @@ function SearchResultCard({
   return (
     <Card
       elevation={0}
+      onClick={() =>
+        navigate(`/questions/${id}`)
+      }
       sx={{
         mb: 2,
         borderRadius: 3,
         border: "1px solid #E5E7EB",
+        cursor: "pointer",
+        transition: "0.2s",
+        "&:hover": {
+          borderColor: "#2563EB",
+          boxShadow: 2,
+        },
       }}
     >
       <CardContent>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
-          <Box sx={{ flex: 1 }}>
-            <Typography
-              sx={{
-                fontWeight: 700,
-                fontSize: 18,
-                mb: 2,
-              }}
-            >
-              {number}. {title}
-            </Typography>
+        <Box>
+          <Typography
+            sx={{
+              fontWeight: 700,
+              fontSize: 18,
+              mb: 2,
+            }}
+          >
+            {number}. {title}
+          </Typography>
 
-            <Box
+          <Box
+            sx={{
+              display: "flex",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
+            <Chip
+              label={topic}
+              size="small"
               sx={{
-                display: "flex",
-                gap: 1,
-                flexWrap: "wrap",
+                bgcolor: "#EEF2FF",
+                color: "#2563EB",
               }}
-            >
-              <Chip
-                label={topic}
-                size="small"
-                sx={{
-                  bgcolor: "#EEF2FF",
-                  color: "#2563EB",
-                }}
-              />
+            />
 
-              <Chip
-                label={difficulty}
-                size="small"
-                sx={{
-                  bgcolor: difficultyBg,
-                  color: difficultyColor,
-                }}
-              />
-            </Box>
+            <Chip
+              label={difficulty}
+              size="small"
+              sx={{
+                bgcolor: difficultyBg,
+                color: difficultyColor,
+              }}
+            />
           </Box>
-
-          <IconButton>
-            <BookmarkBorderRoundedIcon />
-          </IconButton>
         </Box>
       </CardContent>
     </Card>

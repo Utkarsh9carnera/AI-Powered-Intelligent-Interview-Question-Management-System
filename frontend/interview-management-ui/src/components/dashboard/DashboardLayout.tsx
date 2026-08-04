@@ -21,6 +21,7 @@ function DashboardLayout({ children }: DashboardLayoutProps) {
 <Box
   sx={{
     flex: 1,
+    ml: "260px",
     overflow: "auto",
     p: 3,
   }}

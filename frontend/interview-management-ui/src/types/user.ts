@@ -1,13 +1,13 @@
 export interface User {
   id: string;
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
-  isActive: boolean;
   roleId: string;
   roleName: string;
-  createdDate: string;
-  lastLogin: string | null;
+  isActive: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  isRootUser: boolean;
 }
 
 export interface UserQuery {

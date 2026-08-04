@@ -6,6 +6,7 @@ export interface CreateQuestionRequest {
   title: string;
   description: string;
   answer: string;
+  codeExample?: string;
   createdBy: string;
   metadataIds: string[];
 }
@@ -14,6 +15,7 @@ export interface UpdateQuestionRequest {
   title: string;
   description: string;
   answer: string;
+  codeExample?: string;
   metadataIds: string[];
 }
 
@@ -23,8 +25,38 @@ interface ApiResponse<T> {
   data: T;
 }
 
-const getQuestions = () =>
-  api.get<ApiResponse<Question[]>>("/questions");
+export interface PagedResponse<T> {
+  items: T[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const getQuestions = (
+  pageNumber = 1,
+  pageSize = 10
+) =>
+  api.get<ApiResponse<PagedResponse<Question>>>(
+    `/questions?pageNumber=${pageNumber}&pageSize=${pageSize}`
+  );
+const getStatistics = () =>
+  api.get<ApiResponse<QuestionStatistics>>(
+    "/questions/statistics"
+  );
+const getQuestionById = (
+  id: string
+) =>
+  api.get<ApiResponse<Question>>(
+    `/questions/${id}`
+  );
+
+const getRelatedQuestions = (
+  id: string
+) =>
+  api.get<ApiResponse<Question[]>>(
+    `/questions/related/${id}`
+  );
 
 const createQuestion = (
   data: CreateQuestionRequest
@@ -49,9 +81,18 @@ const deleteQuestion = (
   api.delete<ApiResponse<void>>(
     `/questions/${id}`
   );
-
+export interface QuestionStatistics {
+  totalQuestions: number;
+  activeQuestions: number;
+  inactiveQuestions: number;
+  organizations: number;
+  newThisMonth: number;
+}
 export default {
   getQuestions,
+  getStatistics,
+  getQuestionById,
+  getRelatedQuestions,
   createQuestion,
   updateQuestion,
   deleteQuestion,

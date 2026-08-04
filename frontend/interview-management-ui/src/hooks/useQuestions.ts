@@ -12,14 +12,31 @@ export function useQuestions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadQuestions = async () => {
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const loadQuestions = async (
+    page: number = pageNumber,
+    size: number = pageSize
+  ) => {
     try {
       setLoading(true);
 
       const response =
-        await questionService.getQuestions();
+        await questionService.getQuestions(
+          page,
+          size
+        );
 
-      setQuestions(response.data.data);
+      const result = response.data.data;
+
+      setQuestions(result.items);
+      setTotalRecords(result.totalRecords);
+      setPageNumber(result.pageNumber);
+      setPageSize(result.pageSize);
+      setTotalPages(result.totalPages);
 
       setError("");
     } catch (err: any) {
@@ -33,15 +50,14 @@ export function useQuestions() {
   };
 
   useEffect(() => {
-    loadQuestions();
-  }, []);
+    loadQuestions(pageNumber, pageSize);
+  }, [pageNumber, pageSize]);
 
   const createQuestion = async (
     data: CreateQuestionRequest
   ) => {
     await questionService.createQuestion(data);
-
-    await loadQuestions();
+    await loadQuestions(pageNumber, pageSize);
   };
 
   const updateQuestion = async (
@@ -53,21 +69,23 @@ export function useQuestions() {
       data
     );
 
-    await loadQuestions();
+    await loadQuestions(pageNumber, pageSize);
   };
 
   const deleteQuestion = async (
     id: string
   ) => {
-    await questionService.deleteQuestion(
-      id
-    );
-
-    await loadQuestions();
+    await questionService.deleteQuestion(id);
+    await loadQuestions(pageNumber, pageSize);
   };
 
   return {
     questions,
+    totalRecords,
+    pageNumber,
+    pageSize,
+    totalPages,
+    setPageNumber,
     loading,
     error,
     refresh: loadQuestions,

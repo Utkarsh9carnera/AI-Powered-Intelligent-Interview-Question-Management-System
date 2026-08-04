@@ -15,7 +15,7 @@ type Props = {
   total: number;
   active: number;
   inactive: number;
-  topics: number;
+  organizations: number;
   newThisMonth: number;
 };
 
@@ -23,7 +23,7 @@ function QuestionStatistics({
   total,
   active,
   inactive,
-  topics,
+  organizations,
   newThisMonth,
 }: Props) {
   const cards = [
@@ -56,8 +56,8 @@ function QuestionStatistics({
           color="secondary"
         />
       ),
-      value: topics,
-      label: "Topics",
+      value: organizations,
+      label: "organizations",
     },
     {
       icon: (

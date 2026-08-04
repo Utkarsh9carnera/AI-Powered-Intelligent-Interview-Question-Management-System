@@ -15,7 +15,7 @@ namespace InterviewManagement.API.DTOs.Question
         [Required(ErrorMessage = "Answer is required.")]
         [StringLength(5000)]
         public string Answer { get; set; } = string.Empty;
-
+public string? CodeExample { get; set; }
         [Required]
         public Guid CreatedBy { get; set; }
 

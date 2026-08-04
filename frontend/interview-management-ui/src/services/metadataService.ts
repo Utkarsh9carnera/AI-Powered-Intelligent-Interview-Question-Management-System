@@ -3,6 +3,7 @@ import type {
   Metadata,
   CreateMetadataRequest,
   UpdateMetadataRequest,
+  FilterOptions,
 } from "../types/metadata";
 
 interface ApiResponse<T> {
@@ -10,7 +11,10 @@ interface ApiResponse<T> {
   message: string;
   data: T;
 }
-
+const getFilterOptions = () =>
+  api.get<ApiResponse<FilterOptions>>(
+    "/metadata/filter-options"
+  );
 const getMetadata = () =>
   api.get<ApiResponse<Metadata[]>>("/metadata");
 
@@ -43,6 +47,7 @@ export type {
 
 export default {
   getMetadata,
+  getFilterOptions,
   createMetadata,
   updateMetadata,
   deleteMetadata,

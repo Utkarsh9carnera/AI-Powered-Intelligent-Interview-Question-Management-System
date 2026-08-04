@@ -12,7 +12,7 @@ namespace InterviewManagement.API.DTOs.User
 
         public int PageSize { get; set; } = 10;
 
-        public string SortBy { get; set; } = "CreatedDate";
+        public string SortBy { get; set; } = "CreatedAt";
 
         public string SortDirection { get; set; } = "desc";
     }

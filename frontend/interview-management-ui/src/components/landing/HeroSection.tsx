@@ -164,7 +164,7 @@ function HeroSection() {
             lineHeight: 1.7,
           }}
         >
-          Practice smarter, get personalized feedback,
+          Practice smarter,
           <br />
           and build the confidence to crack any interview.
         </Typography>

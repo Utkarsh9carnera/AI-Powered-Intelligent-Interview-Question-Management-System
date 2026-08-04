@@ -1,16 +1,13 @@
-import { Box, Typography } from "@mui/material";
+import UsersPage from "./components/UsersPage";
 
 function ViewersPage() {
   return (
-    <Box
-      sx={{
-        p: 5,
-      }}
-    >
-      <Typography variant="h4">
-        Manage Viewers
-      </Typography>
-    </Box>
+    <UsersPage
+      title="Manage Viewers"
+      description="View, manage and organize all viewers."
+      buttonText="+ ADD VIEWER"
+      roleName="Viewer"
+    />
   );
 }
 
