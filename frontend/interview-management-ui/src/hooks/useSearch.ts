@@ -7,21 +7,15 @@ import searchService, {
 } from "../services/searchService";
 
 export function useSearch() {
-  const [results, setResults] =
-    useState<SearchResult[]>([]);
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [totalRecords, setTotalRecords] = useState(0);
 
-  const [totalRecords, setTotalRecords] =
-    useState(0);
-
-  // NEW
   const [availableFilters, setAvailableFilters] =
     useState<Record<string, MetadataItem[]>>({});
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
   const searchQuestions = useCallback(
     async (request: SearchRequest) => {
@@ -32,12 +26,18 @@ export function useSearch() {
           await searchService.searchQuestions(request);
 
         setResults(response.data.data.questions);
+
         setTotalRecords(
           response.data.data.totalRecords
         );
 
         setAvailableFilters(
           response.data.data.availableFilters ?? {}
+        );
+
+        console.log(
+          "availableFilters:",
+          response.data.data.availableFilters
         );
 
         setError("");
@@ -82,18 +82,20 @@ export function useSearch() {
         }
 
         setResults(response.data.data.questions);
+
         setTotalRecords(
           response.data.data.totalRecords
         );
 
-        // NEW
         setAvailableFilters(
           response.data.data.availableFilters ?? {}
         );
 
-  "availableFilters:",
-  response.data.data.availableFilters
-);
+        console.log(
+          "availableFilters:",
+          response.data.data.availableFilters
+        );
+
         setError("");
       } catch (err: any) {
         setError(

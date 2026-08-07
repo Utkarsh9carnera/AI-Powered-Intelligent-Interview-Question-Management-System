@@ -14,24 +14,25 @@ function GoogleLoginButton() {
 });
 
       // Store JWT Token
-      localStorage.setItem("token", response.data.token);
+      // Store JWT Token
+localStorage.setItem("token", response.data.token);
 
-      // Store User Details
-      localStorage.setItem("user", JSON.stringify(response.data));
+// Store User Details
+localStorage.setItem("user", JSON.stringify(response.data));
 
-      response.data);
+console.log("Login Response:", response.data);
 
-      // Redirect to Dashboard
-      window.location.href = "/dashboard";
+// Redirect to Dashboard
+window.location.href = "/dashboard";
     } catch (error: any) {
       console.error("Login Error:", error);
 
       if (error.response) {
-        "Status:", error.response.status);
-        "Response:", error.response.data);
+    console.error("Status:", error.response.status);
+    console.error("Response:", error.response.data);
 
-        alert(JSON.stringify(error.response.data));
-      } else {
+    alert(JSON.stringify(error.response.data));
+} else {
         alert(error.message);
       }
     }

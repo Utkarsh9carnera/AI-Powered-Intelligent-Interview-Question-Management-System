@@ -5,15 +5,51 @@ namespace InterviewManagement.API.Data
     public static class DatabaseSeeder
     {
         public static async Task SeedAsync(ApplicationDbContext context)
-        {
-            // If permissions already exist, don't seed again
-            if (context.RolePermissions.Any())
-                return;
+{
+    // Seed Roles first
+    if (!context.RoleTypes.Any())
+    {
+        context.RoleTypes.AddRange(
+            new RoleType
+            {
+                RoleId = Guid.NewGuid(),
+                RoleName = "Root",
+                Description = "Root User"
+            },
+            new RoleType
+            {
+                RoleId = Guid.NewGuid(),
+                RoleName = "Admin",
+                Description = "Administrator"
+            },
+            new RoleType
+            {
+                RoleId = Guid.NewGuid(),
+                RoleName = "Question Manager",
+                Description = "Question Manager"
+            },
+            new RoleType
+            {
+                RoleId = Guid.NewGuid(),
+                RoleName = "Viewer",
+                Description = "Viewer"
+            }
+        );
 
-            var root = context.RoleTypes.First(r => r.RoleName == "Root");
-            var admin = context.RoleTypes.First(r => r.RoleName == "Admin");
-            var qm = context.RoleTypes.First(r => r.RoleName == "Question Manager");
-            var viewer = context.RoleTypes.First(r => r.RoleName == "Viewer");
+        await context.SaveChangesAsync();
+    }
+
+    // If permissions already exist, don't seed again
+    if (context.RolePermissions.Any())
+        return;
+
+    var root = context.RoleTypes.First(r => r.RoleName == "Root");
+    var admin = context.RoleTypes.First(r => r.RoleName == "Admin");
+    var qm = context.RoleTypes.First(r => r.RoleName == "Question Manager");
+    var viewer = context.RoleTypes.First(r => r.RoleName == "Viewer");
+
+    // Rest of your existing code remains exactly the same...
+
 
             var permissions = new List<RolePermission>
             {

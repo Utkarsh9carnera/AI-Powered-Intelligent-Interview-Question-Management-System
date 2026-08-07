@@ -31,8 +31,7 @@ function SearchPage() {
   error,
   aiSearch,
 } = useSearch();
-  const groupedMetadata = availableFilters;
-"Available Filters:", availableFilters);
+ const groupedMetadata = availableFilters;
   useEffect(() => {
     if (!query) return;
 
@@ -50,7 +49,6 @@ function SearchPage() {
     selectedMetadataIds,
     aiSearch,
   ]);
-availableFilters);
   return (
     <Box
       sx={{
