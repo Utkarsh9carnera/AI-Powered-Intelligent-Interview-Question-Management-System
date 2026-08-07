@@ -1,7 +1,8 @@
 using InterviewManagement.API.DTOs.Spreadsheet;
-using InterviewManagement.API.DTOs.ImportedQuestion;
+using InterviewManagement.API.DTOs.Spreadsheet;
 namespace InterviewManagement.API.Services.Interfaces;
 using InterviewManagement.API.DTOs.Common;
+
 public interface ISpreadsheetService
 {
     Task UploadSpreadsheetAsync(

@@ -10,6 +10,7 @@ export interface ImportedQuestion {
   manager: string;
 
   programmingLanguage: string;
+
   framework: string;
   concept: string;
   difficulty: string;

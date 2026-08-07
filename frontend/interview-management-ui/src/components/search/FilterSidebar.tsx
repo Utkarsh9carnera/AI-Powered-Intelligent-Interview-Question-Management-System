@@ -11,7 +11,6 @@ import {
 } from "@mui/material";
 
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 
 type FilterSidebarProps = {
   groupedMetadata: Record<string, any[]>;
@@ -26,10 +25,16 @@ function FilterSidebar({
   selectedMetadataIds,
   onSelectionChange,
 }: FilterSidebarProps) {
+  const visibleFilters = [
+    "Organization",
+    "Manager",
+    "Programming Language",
+    "Framework",
+    "Difficulty",
+    "Library",
+  ];
 
-  const handleToggle = (
-    id: string
-  ) => {
+  const handleToggle = (id: string) => {
     if (selectedMetadataIds.includes(id)) {
       onSelectionChange(
         selectedMetadataIds.filter(
@@ -73,25 +78,48 @@ function FilterSidebar({
 
         <Button
           size="small"
-          onClick={() =>
-            onSelectionChange([])
-          }
+          onClick={() => onSelectionChange([])}
         >
           Clear all
         </Button>
       </Box>
 
-      {Object.entries(groupedMetadata).map(
-        ([type, items]) => (
+      {visibleFilters.map((type) => {
+        const items = groupedMetadata[type] ?? [];
+
+        // Remove duplicate values
+        const uniqueItems = items.filter(
+          (item: any, index: number, self: any[]) =>
+            index ===
+            self.findIndex(
+              (x) => x.value === item.value
+            )
+        );
+
+        const hasSelectedItem = uniqueItems.some(
+          (item) =>
+            selectedMetadataIds.includes(item.id)
+        );
+
+        // Hide only if:
+        // - no values exist
+        // - only one value exists AND it isn't selected
+        if (
+          uniqueItems.length === 0 ||
+          (uniqueItems.length === 1 &&
+            !hasSelectedItem)
+        ) {
+          return null;
+        }
+
+        return (
           <Accordion
             key={type}
             defaultExpanded
             elevation={0}
           >
             <AccordionSummary
-              expandIcon={
-                <ExpandMoreIcon />
-              }
+              expandIcon={<ExpandMoreIcon />}
             >
               <Typography
                 sx={{
@@ -102,33 +130,56 @@ function FilterSidebar({
               </Typography>
             </AccordionSummary>
 
-            <AccordionDetails>
-              {items.map(
-                (item: any) => (
-                  <FormControlLabel
-                    key={item.id}
-                    control={
-                      <Checkbox
-                        checked={selectedMetadataIds.includes(
-                          item.id
-                        )}
-                        onChange={() =>
-                          handleToggle(
-                            item.id
-                          )
-                        }
-                      />
-                    }
-                    label={item.value}
-                  />
-                )
-              )}
+            <AccordionDetails
+              sx={{
+                pt: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 0.5,
+              }}
+            >
+              {uniqueItems.map((item: any) => (
+                <FormControlLabel
+                  key={item.id}
+                  control={
+                    <Checkbox
+                      checked={selectedMetadataIds.includes(
+                        item.id
+                      )}
+                      onChange={() =>
+                        handleToggle(item.id)
+                      }
+                    />
+                  }
+                  sx={{
+                    alignItems: "flex-start",
+                    width: "100%",
+                    m: 0,
+                    mb: 0.5,
+
+                    "& .MuiFormControlLabel-label": {
+                      width: "100%",
+                    },
+                  }}
+                  label={
+                    <Typography
+                      sx={{
+                        fontSize: 14,
+                        lineHeight: 1.4,
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                        overflowWrap: "anywhere",
+                      }}
+                    >
+                      {item.value}
+                    </Typography>
+                  }
+                />
+              ))}
             </AccordionDetails>
           </Accordion>
-        )
-      )}
-
-      
+        );
+      })}
     </Paper>
   );
 }

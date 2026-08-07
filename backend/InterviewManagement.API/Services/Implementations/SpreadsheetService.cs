@@ -4,7 +4,6 @@ using InterviewManagement.API.Models;
 using InterviewManagement.API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using ClosedXML.Excel;
-using InterviewManagement.API.DTOs.ImportedQuestion;
 namespace InterviewManagement.API.Services.Implementations;
 using InterviewManagement.API.DTOs.Common;
 public class SpreadsheetService : ISpreadsheetService
@@ -70,7 +69,7 @@ public class SpreadsheetService : ISpreadsheetService
         spreadsheetUpload.ValidatedAt = DateTime.UtcNow;
         spreadsheetUpload.Status = "Processing";
         await _context.SaveChangesAsync();
-        Console.WriteLine("STATUS CHANGED TO PROCESSING");
+
 
         using var stream = new MemoryStream();
 
@@ -120,16 +119,16 @@ if (questionColumn == null)
             throw new Exception("The spreadsheet does not contain any questions.");
         }
 
-        Console.WriteLine("===== COLUMN MAPPING =====");
+
 
         foreach (var column in columnMap)
         {
-            Console.WriteLine($"{column.Key} -> Column {column.Value}");
+
         }
 
-        Console.WriteLine("==========================");
-Console.WriteLine($"Total Rows (including header): {lastRow}");
-Console.WriteLine("===== PROCESSING ROWS =====");
+
+
+
 
 var uploadedQuestions =
     new HashSet<string>(
@@ -156,38 +155,38 @@ if (!uploadedQuestions.Add(question.Trim()))
 }
             if (string.IsNullOrWhiteSpace(question))
             {
-                Console.WriteLine($"Row {row}: Empty question. Skipped.");
+
                 continue;
             }
 
-            Console.WriteLine($"========== Row {row} ==========");
+
 
             foreach (var item in rowData)
             {
-                Console.WriteLine($"{item.Key}: {item.Value}");
+
             }
 
             bool exists = await QuestionExistsAsync(question);
 
             if (exists)
             {
-                Console.WriteLine("Status: Duplicate Question (Skipped)");
-                Console.WriteLine("===============================");
+
+
                 continue;
             }
 
-            Console.WriteLine("Status: New Question");
 
-            Console.WriteLine("Generating AI Content...");
+
+
 
 var aiContent =
     await _groqService.GenerateQuestionContentAsync(question);
 
-Console.WriteLine("========== AI CONTENT ==========");
-Console.WriteLine($"Answer: {aiContent.Answer}");
-Console.WriteLine($"Description: {aiContent.Description}");
-Console.WriteLine($"Code Example: {aiContent.CodeExample}");
-Console.WriteLine("================================");
+
+
+
+
+
 
             var newQuestion = new Question
 {
@@ -208,7 +207,7 @@ Console.WriteLine("================================");
             _context.Questions.Add(newQuestion);
             await _context.SaveChangesAsync();
 
-            Console.WriteLine("Question saved successfully.");
+
 
             foreach (var item in rowData)
             {
@@ -231,18 +230,18 @@ Console.WriteLine("================================");
 
             await _context.SaveChangesAsync();
 
-Console.WriteLine("Question and Metadata saved successfully.");
-            Console.WriteLine("===============================");
+
+
         }
 
         spreadsheetUpload.Status = "Completed";
-        Console.WriteLine("STATUS CHANGED TO COMPLETED");
+
         spreadsheetUpload.IsProcessed = true;
         spreadsheetUpload.ProcessingCompletedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 
-        Console.WriteLine("Spreadsheet processing completed successfully.");
+
     }
     catch (Exception)
     {
@@ -289,7 +288,7 @@ public async Task<ImportedQuestionResponseDto?> GetImportedQuestionByIdAsync(Gui
         .FirstOrDefault() ?? string.Empty,
 
     ProgrammingLanguage = question.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "ProgrammingLanguage")
+        .Where(qm => qm.Metadata.Type == "Programming Language")
         .Select(qm => qm.Metadata.Value)
         .FirstOrDefault() ?? string.Empty,
 
@@ -465,8 +464,10 @@ public async Task<List<SpreadsheetResponseDto>> GetAllSpreadsheetsAsync()
 }
     private async Task<bool> QuestionExistsAsync(string question)
     {
-        return await _context.Questions
-            .AnyAsync(q => q.Title.ToLower() == question.ToLower());
+        return await _context.Questions.AnyAsync(q =>
+    !q.IsDeleted &&
+    q.Title.Trim().ToLower() ==
+    question.Trim().ToLower());
     }
     private async Task<Metadata> GetOrCreateMetadataAsync(string type, string value)
 {

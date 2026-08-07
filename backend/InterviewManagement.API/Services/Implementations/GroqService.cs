@@ -38,7 +38,7 @@ Return exactly this schema:
 {{
   ""organization"": """",
   ""manager"": """",
-  ""programmingLanguage"": """",
+  ""Programming Language"": """",
   ""framework"": """",
   ""concept"": """",
   ""difficulty"": """",
@@ -65,7 +65,7 @@ Rahul
 Utkarsh
 John
 
-3. programmingLanguage
+3. Programming Language
 Examples:
 Java
 Python
@@ -179,7 +179,7 @@ Never duplicate the same technology across multiple fields.
 
 Priority order:
 
-1. ProgrammingLanguage
+1. Programming Language
 2. Framework
 3. Library
 4. Concept
@@ -187,8 +187,8 @@ Priority order:
 
 Examples:
 
-- Java -> ProgrammingLanguage only
-- C# -> ProgrammingLanguage only
+- Java -> Programming Language only
+- C# -> Programming Language only
 - React -> Framework only
 - Angular -> Framework only
 - Bootstrap -> Library only
@@ -223,14 +223,42 @@ Return ONLY valid JSON.
         _httpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", _settings.ApiKey);
 
-        var response = await _httpClient.PostAsync(
-            "https://api.groq.com/openai/v1/chat/completions",
-            new StringContent(
-                JsonSerializer.Serialize(request),
-                Encoding.UTF8,
-                "application/json"));
+        HttpResponseMessage response;
 
-        response.EnsureSuccessStatusCode();
+try
+{
+    response = await _httpClient.PostAsync(
+        "https://api.groq.com/openai/v1/chat/completions",
+        new StringContent(
+            JsonSerializer.Serialize(request),
+            Encoding.UTF8,
+            "application/json"));
+}
+catch (Exception)
+{
+    throw new Exception("Unable to connect to the AI service.");
+}
+
+// Retry once if Groq returns 429
+if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+{
+    await Task.Delay(2000);
+
+    response = await _httpClient.PostAsync(
+        "https://api.groq.com/openai/v1/chat/completions",
+        new StringContent(
+            JsonSerializer.Serialize(request),
+            Encoding.UTF8,
+            "application/json"));
+}
+
+if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+{
+    throw new Exception(
+        "AI service is temporarily busy. Please try again in a moment.");
+}
+
+response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
 
@@ -241,14 +269,14 @@ Return ONLY valid JSON.
             .GetProperty("message")
             .GetProperty("content")
             .GetString();
-Console.WriteLine();
-Console.WriteLine("========== GROQ RESPONSE ==========");
-Console.WriteLine(content);
-Console.WriteLine("===================================");
-Console.WriteLine();
-        Console.WriteLine("========== GROQ RESPONSE ==========");
-        Console.WriteLine(content);
-        Console.WriteLine("===================================");
+
+
+
+
+
+
+
+
 
         content = content?
             .Replace("```json", "")
@@ -268,10 +296,10 @@ Console.WriteLine();
         }
         catch (Exception ex)
         {
-            Console.WriteLine("JSON Parse Error:");
-            Console.WriteLine(ex.Message);
-            Console.WriteLine("Returned Content:");
-            Console.WriteLine(content);
+
+
+
+
 
             return new AiSearchFilter();
         }
@@ -335,12 +363,42 @@ Question:
     _httpClient.DefaultRequestHeaders.Authorization =
         new AuthenticationHeaderValue("Bearer", _settings.ApiKey);
 
-    var response = await _httpClient.PostAsync(
+    HttpResponseMessage response;
+
+try
+{
+    response = await _httpClient.PostAsync(
         "https://api.groq.com/openai/v1/chat/completions",
         new StringContent(
             JsonSerializer.Serialize(request),
             Encoding.UTF8,
             "application/json"));
+}
+catch (Exception)
+{
+    throw new Exception("Unable to connect to the AI service.");
+}
+
+// Retry once if Groq returns 429
+if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+{
+    await Task.Delay(2000);
+
+    response = await _httpClient.PostAsync(
+        "https://api.groq.com/openai/v1/chat/completions",
+        new StringContent(
+            JsonSerializer.Serialize(request),
+            Encoding.UTF8,
+            "application/json"));
+}
+
+if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+{
+    throw new Exception(
+        "AI service is temporarily busy. Please try again in a moment.");
+}
+
+response.EnsureSuccessStatusCode();
 
     response.EnsureSuccessStatusCode();
 
@@ -353,11 +411,11 @@ Question:
     .GetProperty("message")
     .GetProperty("content")
     .GetString();
-Console.WriteLine();
-Console.WriteLine("========== GROQ RESPONSE ==========");
-Console.WriteLine(content);
-Console.WriteLine("===================================");
-Console.WriteLine();
+
+
+
+
+
 
 
 content = content?

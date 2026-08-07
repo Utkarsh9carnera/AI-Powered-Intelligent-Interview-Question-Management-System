@@ -103,9 +103,7 @@ function EditImportedQuestionDialog({
               minRows={3}
               label="Description"
               value={formData.description}
-              onChange={handleChange(
-                "description"
-              )}
+              onChange={handleChange("description")}
             />
           </Grid>
 
@@ -127,9 +125,7 @@ function EditImportedQuestionDialog({
               minRows={8}
               label="Code Example"
               value={formData.codeExample}
-              onChange={handleChange(
-                "codeExample"
-              )}
+              onChange={handleChange("codeExample")}
             />
           </Grid>
 
@@ -138,9 +134,7 @@ function EditImportedQuestionDialog({
               fullWidth
               label="Organization"
               value={formData.organization}
-              onChange={handleChange(
-                "organization"
-              )}
+              onChange={handleChange("organization")}
             />
           </Grid>
 
@@ -157,12 +151,8 @@ function EditImportedQuestionDialog({
             <TextField
               fullWidth
               label="Programming Language"
-              value={
-                formData.programmingLanguage
-              }
-              onChange={handleChange(
-                "programmingLanguage"
-              )}
+              value={formData.programmingLanguage}
+              onChange={handleChange("programmingLanguage")}
             />
           </Grid>
 
@@ -171,9 +161,7 @@ function EditImportedQuestionDialog({
               fullWidth
               label="Framework"
               value={formData.framework}
-              onChange={handleChange(
-                "framework"
-              )}
+              onChange={handleChange("framework")}
             />
           </Grid>
 
@@ -191,9 +179,7 @@ function EditImportedQuestionDialog({
               fullWidth
               label="Difficulty"
               value={formData.difficulty}
-              onChange={handleChange(
-                "difficulty"
-              )}
+              onChange={handleChange("difficulty")}
             />
           </Grid>
 

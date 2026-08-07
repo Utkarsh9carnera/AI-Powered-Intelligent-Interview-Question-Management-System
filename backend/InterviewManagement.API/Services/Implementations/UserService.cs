@@ -115,8 +115,8 @@ if (!string.IsNullOrWhiteSpace(query.Search))
         public async Task<UserResponseDto> CreateUserAsync(CreateUserDto dto)
         {
             // Validate email domain
-            if (!dto.Email.EndsWith("@getcarnera.com", StringComparison.OrdinalIgnoreCase))
-                throw new UnauthorizedAccessException("Only @getcarnera.com email addresses are allowed.");
+            // if (!dto.Email.EndsWith("@getcarnera.com", StringComparison.OrdinalIgnoreCase))
+            //     throw new UnauthorizedAccessException("Only @getcarnera.com email addresses are allowed.");
 
             // Check duplicate email
             var existingUser = await _context.Users
@@ -171,8 +171,8 @@ await _context.SaveChangesAsync();
         return null;
 
     // Validate email domain
-    if (!dto.Email.EndsWith("@getcarnera.com", StringComparison.OrdinalIgnoreCase))
-        throw new UnauthorizedAccessException("Only @getcarnera.com email addresses are allowed.");
+    // if (!dto.Email.EndsWith("@getcarnera.com", StringComparison.OrdinalIgnoreCase))
+    //     throw new UnauthorizedAccessException("Only @getcarnera.com email addresses are allowed.");
 
     // Check duplicate email
     var existingUser = await _context.Users

@@ -1,7 +1,6 @@
 using InterviewManagement.API.DTOs.Spreadsheet;
 using InterviewManagement.API.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using InterviewManagement.API.DTOs.Spreadsheet;
 namespace InterviewManagement.API.Controllers;
 
 [ApiController]
@@ -90,5 +89,5 @@ public async Task<IActionResult> GetImportedQuestions(
         .GetImportedQuestionsAsync(page, pageSize);
 
     return Ok(questions);
-}
+}   
 }

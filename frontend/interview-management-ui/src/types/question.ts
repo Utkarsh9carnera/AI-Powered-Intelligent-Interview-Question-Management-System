@@ -6,7 +6,9 @@ export interface Question {
   description: string;
 
   answer: string;
-codeExample?: string;
+
+  codeExample?: string;
+
   organization: string;
 
   manager: string;

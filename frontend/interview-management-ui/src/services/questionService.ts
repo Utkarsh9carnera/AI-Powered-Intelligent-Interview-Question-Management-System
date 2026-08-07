@@ -1,5 +1,4 @@
 import api from "./api";
-
 import type { Question } from "../types/question";
 
 export interface CreateQuestionRequest {
@@ -40,15 +39,24 @@ const getQuestions = (
   api.get<ApiResponse<PagedResponse<Question>>>(
     `/questions?pageNumber=${pageNumber}&pageSize=${pageSize}`
   );
+
 const getStatistics = () =>
   api.get<ApiResponse<QuestionStatistics>>(
     "/questions/statistics"
   );
-const getQuestionById = (
-  id: string
-) =>
+
+const getQuestionById = (id: string) =>
   api.get<ApiResponse<Question>>(
     `/questions/${id}`
+  );
+
+const getQuestionByTitle = (
+  title: string
+) =>
+  api.get<ApiResponse<Question>>(
+    `/questions/by-title/${encodeURIComponent(
+      title
+    )}`
   );
 
 const getRelatedQuestions = (
@@ -81,6 +89,7 @@ const deleteQuestion = (
   api.delete<ApiResponse<void>>(
     `/questions/${id}`
   );
+
 export interface QuestionStatistics {
   totalQuestions: number;
   activeQuestions: number;
@@ -88,10 +97,12 @@ export interface QuestionStatistics {
   organizations: number;
   newThisMonth: number;
 }
+
 export default {
   getQuestions,
   getStatistics,
   getQuestionById,
+  getQuestionByTitle,
   getRelatedQuestions,
   createQuestion,
   updateQuestion,

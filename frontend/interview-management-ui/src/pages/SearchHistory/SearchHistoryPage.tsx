@@ -49,8 +49,8 @@ function SearchHistoryPage() {
 } = useSearchHistory();
 
   // Remove blank searches
-  console.log(history);
-console.log("History Count:", history.length);
+  history);
+"History Count:", history.length);
   const validHistory = useMemo(() => {
     return history.filter(
       (item) => item.query.trim() !== ""

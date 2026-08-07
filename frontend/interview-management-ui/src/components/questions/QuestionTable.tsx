@@ -54,7 +54,6 @@ function QuestionTable({
 
               <TableCell>Status</TableCell>
 
-              <TableCell>Created By</TableCell>
 
               <TableCell align="center">
                 Actions
@@ -66,7 +65,7 @@ function QuestionTable({
             {questions.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={5}
                   align="center"
                   sx={{ py: 6 }}
                 >
@@ -124,9 +123,7 @@ function QuestionTable({
                     />
                   </TableCell>
 
-                  <TableCell>
-                    {question.createdByName}
-                  </TableCell>
+                  
 
                   <TableCell align="center">
                     <IconButton

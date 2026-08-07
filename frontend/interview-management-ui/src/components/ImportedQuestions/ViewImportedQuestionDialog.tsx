@@ -38,7 +38,7 @@ function ViewImportedQuestionDialog({
 
       <DialogContent dividers>
         <Stack spacing={2}>
-          <Typography fontWeight={600}>
+          <Typography sx={{ fontWeight: 600 }}>
             Question
           </Typography>
 
@@ -48,7 +48,7 @@ function ViewImportedQuestionDialog({
 
           <Divider />
 
-          <Typography fontWeight={600}>
+          <Typography sx={{ fontWeight: 600 }}>
             Description
           </Typography>
 
@@ -58,7 +58,7 @@ function ViewImportedQuestionDialog({
 
           <Divider />
 
-          <Typography fontWeight={600}>
+          <Typography sx={{ fontWeight: 600 }}>
             Answer
           </Typography>
 
@@ -72,7 +72,7 @@ function ViewImportedQuestionDialog({
 
           <Divider />
 
-          <Typography fontWeight={600}>
+          <Typography sx={{ fontWeight: 600 }}>
             Code Example
           </Typography>
 
@@ -97,7 +97,7 @@ function ViewImportedQuestionDialog({
 
           <Divider />
 
-          <Typography>
+          <Typography sx={{ fontWeight: 600 }}>
             <strong>Organization:</strong>{" "}
             {question.organization}
           </Typography>
@@ -108,9 +108,9 @@ function ViewImportedQuestionDialog({
           </Typography>
 
           <Typography>
-            <strong>Programming Language:</strong>{" "}
-            {question.programmingLanguage || "-"}
-          </Typography>
+  <strong>Programming Language:</strong>{" "}
+  {question.programmingLanguage || "-"}
+</Typography>
 
           <Typography>
             <strong>Framework:</strong>{" "}

@@ -87,7 +87,7 @@ function AppRoutes() {
           }
         />
 <Route
-  path="/questions/:id"
+  path="/questions/:title"
   element={<QuestionDetailsPage />}
 />
         {/* Questions */}

@@ -27,7 +27,7 @@ function UserTable({
   onEdit,
   onDelete,
 }: UserTableProps) {
-  console.log(users);
+  users);
   return (
     <Paper
       elevation={0}

@@ -15,6 +15,13 @@ export interface AiSearchRequest {
   metadataIds: string[];
 }
 
+export interface MetadataItem {
+  id: string;
+  type: string;
+  value: string;
+  description: string;
+}
+
 export interface SearchResult {
   questionId: string;
   title: string;
@@ -23,11 +30,7 @@ export interface SearchResult {
   createdBy: string;
   createdByName: string;
   createdAt: string;
-  metadata: {
-    id: string;
-    type: string;
-    value: string;
-  }[];
+  metadata: MetadataItem[];
 }
 
 export interface SearchResponse {
@@ -35,6 +38,10 @@ export interface SearchResponse {
   pageNumber: number;
   pageSize: number;
   questions: SearchResult[];
+  availableFilters: Record<
+    string,
+    MetadataItem[]
+  >;
 }
 
 export interface AiSearchResponse {
@@ -42,6 +49,10 @@ export interface AiSearchResponse {
   pageNumber: number;
   pageSize: number;
   questions: SearchResult[];
+  availableFilters: Record<
+    string,
+    MetadataItem[]
+  >;
 }
 
 interface ApiResponse<T> {

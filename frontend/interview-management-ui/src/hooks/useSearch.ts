@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import searchService, {
   type SearchRequest,
   type SearchResult,
+  type MetadataItem,
 } from "../services/searchService";
 
 export function useSearch() {
@@ -11,6 +12,10 @@ export function useSearch() {
 
   const [totalRecords, setTotalRecords] =
     useState(0);
+
+  // NEW
+  const [availableFilters, setAvailableFilters] =
+    useState<Record<string, MetadataItem[]>>({});
 
   const [loading, setLoading] =
     useState(false);
@@ -30,6 +35,11 @@ export function useSearch() {
         setTotalRecords(
           response.data.data.totalRecords
         );
+
+        setAvailableFilters(
+          response.data.data.availableFilters ?? {}
+        );
+
         setError("");
       } catch (err: any) {
         setError(
@@ -38,6 +48,8 @@ export function useSearch() {
         );
 
         setResults([]);
+        setTotalRecords(0);
+        setAvailableFilters({});
       } finally {
         setLoading(false);
       }
@@ -61,22 +73,37 @@ export function useSearch() {
             metadataIds,
           });
 
-        setResults(
-          response.data.data.questions
-        );
+        if (!response.data.success) {
+          setError(response.data.message);
+          setResults([]);
+          setTotalRecords(0);
+          setAvailableFilters({});
+          return;
+        }
 
+        setResults(response.data.data.questions);
         setTotalRecords(
           response.data.data.totalRecords
         );
 
+        // NEW
+        setAvailableFilters(
+          response.data.data.availableFilters ?? {}
+        );
+
+  "availableFilters:",
+  response.data.data.availableFilters
+);
         setError("");
       } catch (err: any) {
         setError(
           err.response?.data?.message ??
-            "AI search failed."
+            "AI service is temporarily unavailable. Please try again in a moment."
         );
 
         setResults([]);
+        setTotalRecords(0);
+        setAvailableFilters({});
       } finally {
         setLoading(false);
       }
@@ -87,6 +114,7 @@ export function useSearch() {
   return {
     results,
     totalRecords,
+    availableFilters,
     loading,
     error,
     searchQuestions,

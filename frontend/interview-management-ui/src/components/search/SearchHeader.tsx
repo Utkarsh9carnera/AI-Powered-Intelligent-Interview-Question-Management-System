@@ -49,35 +49,12 @@ function SearchHeader({
         bgcolor: "#FFFFFF",
       }}
     >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-          mr: 4,
-        }}
-      >
-        <AutoStoriesIcon
-          sx={{
-            color: "#2563EB",
-            fontSize: 32,
-          }}
-        />
-
-        <Box
-          sx={{
-            fontWeight: 700,
-            fontSize: 22,
-          }}
-        >
-          AI Interview
-        </Box>
-      </Box>
+      
 
       <IconButton
-        onClick={() => navigate("/dashboard")}
-        sx={{ mr: 3 }}
-      >
+  onClick={() => navigate("/dashboard")}
+  sx={{ mr: 2 }}
+>
         <HomeOutlinedIcon />
       </IconButton>
 

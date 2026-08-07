@@ -99,10 +99,10 @@ foreach (var q in questions)
             // Save Search History
             try
             {
-                Console.WriteLine("========== SEARCH ==========");
-                Console.WriteLine($"UserId : {request.UserId}");
-                Console.WriteLine($"Keyword: {request.Keyword}");
-                Console.WriteLine("Before SaveSearchHistory");
+
+
+
+
 
                 await _searchHistoryService.SaveSearchHistoryAsync(
                     request.UserId,
@@ -113,13 +113,13 @@ foreach (var q in questions)
                     "Database Search"
                 );
 
-                Console.WriteLine("After SaveSearchHistory");
-                Console.WriteLine("============================");
+
+
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Search History Error:");
-                Console.WriteLine(ex.ToString());
+
+
             }
 
             // Save Audit Log
@@ -150,9 +150,9 @@ foreach (var q in questions)
     List<Guid> metadataIds)
 {
     var filters = await _groqService.ExtractFiltersAsync(prompt);
-Console.WriteLine("========== AI FILTERS ==========");
-Console.WriteLine(JsonSerializer.Serialize(filters));
-Console.WriteLine("================================");
+
+
+
     var query = _context.Questions
         .Include(q => q.CreatedByUser)
         .Include(q => q.QuestionMetadata)
@@ -161,6 +161,7 @@ Console.WriteLine("================================");
         .AsQueryable();
 
     // Organization
+
 
 
 // Programming Language
@@ -231,7 +232,8 @@ if (!string.IsNullOrWhiteSpace(filters.Manager))
             qm.Metadata.Value.Contains(filters.Manager)));
 }
 
-    
+    // Save query before applying sidebar filters
+var filterQuery = query;
     // Apply UI Filters also
 if (metadataIds.Any())
 {
@@ -270,10 +272,29 @@ if (filters.ResultCount > 0)
     query = query.Take(filters.ResultCount);
 }
 
-Console.WriteLine(query.ToQueryString());
 
+
+// Build sidebar filters BEFORE checkbox filters are applied
+var filterQuestions = await filterQuery.ToListAsync();
+
+var availableFilters = filterQuestions
+    .SelectMany(q => q.QuestionMetadata)
+    .GroupBy(qm => qm.Metadata.Type)
+    .ToDictionary(
+        g => g.Key,
+        g => g.Select(qm => new MetadataResponseDto
+        {
+            Id = qm.Metadata.Id,
+            Type = qm.Metadata.Type,
+            Value = qm.Metadata.Value,
+            Description = qm.Metadata.Description
+        })
+        .DistinctBy(x => x.Id)
+        .OrderBy(x => x.Value)
+        .ToList()
+    );
+    // Final filtered questions
 var questions = await query.ToListAsync();
-
     var result = new List<SearchResponseDto>();
 
 foreach (var q in questions)
@@ -323,14 +344,17 @@ await _auditLogService.SaveAuditLogAsync(
     "Information",
     "SearchService"
 );
-
+Console.WriteLine(
+    JsonSerializer.Serialize(availableFilters)
+);
     return new SearchResultDto
-    {
-        TotalRecords = result.Count,
-        PageNumber = 1,
-        PageSize = result.Count,
-        Questions = result
-    };
+{
+    TotalRecords = result.Count,
+    PageNumber = 1,
+    PageSize = result.Count,
+    Questions = result,
+    AvailableFilters = availableFilters
+};
 }
     }
 }

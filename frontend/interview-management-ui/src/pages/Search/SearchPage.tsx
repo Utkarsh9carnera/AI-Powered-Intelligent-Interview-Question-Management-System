@@ -23,48 +23,16 @@ function SearchPage() {
     setSelectedMetadataIds,
   ] = useState<string[]>([]);
 
-  const [sortBy, setSortBy] =
-    useState("Relevance");
-
   const {
-    results,
-    totalRecords,
-    loading,
-    error,
-    aiSearch,
-  } = useSearch();
-
-  const groupedMetadata = results.reduce(
-    (
-      groups: Record<string, any[]>,
-      question: any
-    ) => {
-      if (!question.metadata) return groups;
-
-      question.metadata.forEach(
-        (item: any) => {
-          if (!groups[item.type]) {
-            groups[item.type] = [];
-          }
-
-          const exists =
-            groups[item.type].some(
-              (m) => m.id === item.id
-            );
-
-          if (!exists) {
-            groups[item.type].push(item);
-          }
-        }
-      );
-
-      return groups;
-    },
-    {}
-  );
-
-  
-
+  results,
+  totalRecords,
+  availableFilters,
+  loading,
+  error,
+  aiSearch,
+} = useSearch();
+  const groupedMetadata = availableFilters;
+"Available Filters:", availableFilters);
   useEffect(() => {
     if (!query) return;
 
@@ -82,7 +50,7 @@ function SearchPage() {
     selectedMetadataIds,
     aiSearch,
   ]);
-
+availableFilters);
   return (
     <Box
       sx={{
@@ -117,9 +85,7 @@ function SearchPage() {
           }}
         >
           <FilterSidebar
-            groupedMetadata={
-              groupedMetadata
-            }
+            groupedMetadata={groupedMetadata}
             selectedMetadataIds={
               selectedMetadataIds
             }
@@ -141,8 +107,6 @@ function SearchPage() {
             totalRecords={totalRecords}
             loading={loading}
             error={error}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
           />
         </Box>
 
@@ -157,8 +121,6 @@ function SearchPage() {
           }}
         >
           <SearchHistory />
-
-          
         </Box>
       </Box>
     </Box>

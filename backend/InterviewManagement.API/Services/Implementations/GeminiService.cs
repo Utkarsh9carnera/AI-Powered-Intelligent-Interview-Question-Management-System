@@ -20,10 +20,10 @@ namespace InterviewManagement.API.Services.Implementations
     _httpClient = httpClient;
     _settings = settings.Value;
 
-    Console.WriteLine("========== GEMINI SETTINGS ==========");
-    Console.WriteLine($"Model : {_settings.Model}");
-    Console.WriteLine($"ApiKey: {_settings.ApiKey[..10]}...");
-    Console.WriteLine("=====================================");
+
+
+
+
 }
 
         public async Task<AiSearchFilter> ExtractFiltersAsync(string userQuery)
@@ -39,7 +39,7 @@ Available fields:
 
 - organization
 - Manager
-- programmingLanguage
+- Programming Language
 - framework
 - concept
 - difficulty
@@ -52,7 +52,7 @@ Example:
 {{
   ""organization"": """",
   ""Manager"": """",
-  ""programmingLanguage"": """",
+  ""Programming Language"": """",
   ""framework"": """",
   ""concept"": """",
   ""difficulty"": """",
@@ -95,14 +95,14 @@ User Query:
 
             var response = await _httpClient.SendAsync(request);
 
-Console.WriteLine("================================");
-Console.WriteLine($"Status Code: {response.StatusCode}");
+
+
 
 var responseText = await response.Content.ReadAsStringAsync();
 
-Console.WriteLine("Gemini Response:");
-Console.WriteLine(responseText);
-Console.WriteLine("================================");
+
+
+
 
 if (!response.IsSuccessStatusCode)
 {

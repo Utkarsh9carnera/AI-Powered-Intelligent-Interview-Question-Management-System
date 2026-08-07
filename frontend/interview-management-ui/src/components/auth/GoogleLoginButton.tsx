@@ -19,7 +19,7 @@ function GoogleLoginButton() {
       // Store User Details
       localStorage.setItem("user", JSON.stringify(response.data));
 
-      console.log(response.data);
+      response.data);
 
       // Redirect to Dashboard
       window.location.href = "/dashboard";
@@ -27,8 +27,8 @@ function GoogleLoginButton() {
       console.error("Login Error:", error);
 
       if (error.response) {
-        console.log("Status:", error.response.status);
-        console.log("Response:", error.response.data);
+        "Status:", error.response.status);
+        "Response:", error.response.data);
 
         alert(JSON.stringify(error.response.data));
       } else {

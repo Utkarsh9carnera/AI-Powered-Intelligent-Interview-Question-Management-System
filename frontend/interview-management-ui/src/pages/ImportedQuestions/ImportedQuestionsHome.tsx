@@ -95,15 +95,15 @@ setTotalItems(data.totalItems);
       answer: formData.answer,
       codeExample: formData.codeExample,
       metadata: {
-        Organization: formData.organization,
-        Manager: formData.manager,
-        ProgrammingLanguage:
-          formData.programmingLanguage,
-        Framework: formData.framework,
-        Concept: formData.concept,
-        Difficulty: formData.difficulty,
-        Library: formData.library,
-      },
+  Organization: formData.organization,
+  Manager: formData.manager,
+  ProgrammingLanguage:
+    formData.programmingLanguage,
+  Framework: formData.framework,
+  Concept: formData.concept,
+  Difficulty: formData.difficulty,
+  Library: formData.library,
+}
     });
 
     setOpenEditDialog(false);

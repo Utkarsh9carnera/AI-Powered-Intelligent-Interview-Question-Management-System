@@ -201,171 +201,116 @@ const handleClose = () => {
           <ListItemText primary="Profile" />
         </ListItemButton>
 
-        {/* Settings */}
-        <ListItemButton
-          onClick={() => setSettingsOpen(!settingsOpen)}
-          selected={location.pathname.startsWith("/settings")}
-          sx={{
-            borderRadius: 3,
-            mb: 1,
-          }}
-        >
-          <ListItemIcon>
-            <SettingsOutlinedIcon />
-          </ListItemIcon>
+        {role !== "Viewer" && (
+  <>
+    <ListItemButton
+      onClick={() => setSettingsOpen(!settingsOpen)}
+      selected={location.pathname.startsWith("/settings")}
+      sx={{
+        borderRadius: 3,
+        mb: 1,
+      }}
+    >
+      <ListItemIcon>
+        <SettingsOutlinedIcon />
+      </ListItemIcon>
 
-          <ListItemText primary="Settings" />
+      <ListItemText primary="Settings" />
 
-          {settingsOpen ? (
-            <ExpandLessRoundedIcon />
-          ) : (
-            <ExpandMoreRoundedIcon />
-          )}
-        </ListItemButton>
+      {settingsOpen ? (
+        <ExpandLessRoundedIcon />
+      ) : (
+        <ExpandMoreRoundedIcon />
+      )}
+    </ListItemButton>
 
-        <Collapse in={settingsOpen} timeout="auto" unmountOnExit>
-          <List
-            disablePadding
-            sx={{
-              pl: 1,
-            }}
+    <Collapse in={settingsOpen} timeout="auto" unmountOnExit>
+      <List disablePadding sx={{ pl: 1 }}>
+
+        {role === "Root" && (
+          <ListItemButton
+            selected={location.pathname === "/settings/admins"}
+            onClick={() => navigate("/settings/admins")}
+            sx={{ borderRadius: 2, mb: 0.5, py: 0.7, minHeight: 40 }}
           >
-            {role === "Root" && (
-              <ListItemButton
-                selected={location.pathname === "/settings/admins"}
-                onClick={() => navigate("/settings/admins")}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.5,
-                  py: 0.7,
-                  minHeight: 40,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <AdminPanelSettingsRoundedIcon fontSize="small" />
-                </ListItemIcon>
+            <ListItemIcon sx={{ minWidth: 36 }}>
+              <AdminPanelSettingsRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Manage Admins"
+              sx={{ "& .MuiListItemText-primary": { fontSize: 14 } }}
+            />
+          </ListItemButton>
+        )}
 
-                <ListItemText
-                  primary="Manage Admins"
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: 14,
-                    },
-                  }}
-                />
-              </ListItemButton>
-            )}
+        {(role === "Root" || role === "Admin") && (
+          <ListItemButton
+            selected={location.pathname === "/settings/question-managers"}
+            onClick={() => navigate("/settings/question-managers")}
+            sx={{ borderRadius: 2, mb: 0.5, py: 0.7, minHeight: 40 }}
+          >
+            <ListItemIcon sx={{ minWidth: 36 }}>
+              <GroupsRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Manage Question Managers"
+              sx={{ "& .MuiListItemText-primary": { fontSize: 14 } }}
+            />
+          </ListItemButton>
+        )}
 
-            {(role === "Root" || role === "Admin") && (
-              <ListItemButton
-                selected={
-                  location.pathname === "/settings/question-managers"
-                }
-                onClick={() => navigate("/settings/question-managers")}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.5,
-                  py: 0.7,
-                  minHeight: 40,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <GroupsRoundedIcon fontSize="small" />
-                </ListItemIcon>
+        {(role === "Root" || role === "Admin") && (
+          <ListItemButton
+            selected={location.pathname === "/settings/viewers"}
+            onClick={() => navigate("/settings/viewers")}
+            sx={{ borderRadius: 2, mb: 0.5, py: 0.7, minHeight: 40 }}
+          >
+            <ListItemIcon sx={{ minWidth: 36 }}>
+              <PeopleOutlineRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Manage Viewers"
+              sx={{ "& .MuiListItemText-primary": { fontSize: 14 } }}
+            />
+          </ListItemButton>
+        )}
 
-                <ListItemText
-                  primary="Manage Question Managers"
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: 14,
-                    },
-                  }}
-                />
-              </ListItemButton>
-            )}
+        {(role === "Root" || role === "Admin" || role === "Question Manager") && (
+          <ListItemButton
+            selected={location.pathname === "/settings/questions"}
+            onClick={() => navigate("/settings/questions")}
+            sx={{ borderRadius: 2, mb: 0.5, py: 0.7, minHeight: 40 }}
+          >
+            <ListItemIcon sx={{ minWidth: 36 }}>
+              <QuizRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Manage Questions"
+              sx={{ "& .MuiListItemText-primary": { fontSize: 14 } }}
+            />
+          </ListItemButton>
+        )}
 
-            {(role === "Root" || role === "Admin") && (
-              <ListItemButton
-                selected={location.pathname === "/settings/viewers"}
-                onClick={() => navigate("/settings/viewers")}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.5,
-                  py: 0.7,
-                  minHeight: 40,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <PeopleOutlineRoundedIcon fontSize="small" />
-                </ListItemIcon>
+        {(role === "Root" || role === "Admin" || role === "Question Manager") && (
+          <ListItemButton
+            selected={location.pathname === "/settings/metadata"}
+            onClick={() => navigate("/settings/metadata")}
+            sx={{ borderRadius: 2, py: 0.7, minHeight: 40 }}
+          >
+            <ListItemIcon sx={{ minWidth: 36 }}>
+              <CategoryRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Manage Metadata"
+              sx={{ "& .MuiListItemText-primary": { fontSize: 14 } }}
+            />
+          </ListItemButton>
+        )}
 
-                <ListItemText
-                  primary="Manage Viewers"
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: 14,
-                    },
-                  }}
-                />
-              </ListItemButton>
-            )}
-
-            {(role === "Root" ||
-              role === "Admin" ||
-              role === "Question Manager") && (
-              <ListItemButton
-                selected={location.pathname === "/settings/questions"}
-                onClick={() => navigate("/settings/questions")}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.5,
-                  py: 0.7,
-                  minHeight: 40,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <QuizRoundedIcon fontSize="small" />
-                </ListItemIcon>
-
-                <ListItemText
-                  primary="Manage Questions"
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: 14,
-                    },
-                  }}
-                />
-              </ListItemButton>
-            )}
-
-            {(role === "Root" ||
-              role === "Admin" ||
-              role === "Question Manager") && (
-              <ListItemButton
-                selected={location.pathname === "/settings/metadata"}
-                onClick={() => navigate("/settings/metadata")}
-                sx={{
-                  borderRadius: 2,
-                  py: 0.7,
-                  minHeight: 40,
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <CategoryRoundedIcon fontSize="small" />
-                </ListItemIcon>
-
-                <ListItemText
-                  primary="Manage Metadata"
-                  sx={{
-                    "& .MuiListItemText-primary": {
-                      fontSize: 14,
-                    },
-                  }}
-                />
-              </ListItemButton>
-            )}
-          </List>
-        </Collapse>
+      </List>
+    </Collapse>
+  </>
+)}
 </List>
 </Box>
 

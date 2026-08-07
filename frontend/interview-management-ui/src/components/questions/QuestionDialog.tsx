@@ -114,7 +114,7 @@ setCodeExample(question.codeExample ?? "");
       );
 
       setSelectedProgrammingLanguage(
-        question.programmingLanguage
+        question.ProgrammingLanguage
       );
 
       setSelectedFramework(
@@ -174,11 +174,11 @@ setCodeExample("");
     (m) => m.type === "Manager"
   );
 
-  const programmingLanguages =
+  const ProgrammingLanguages =
     metadata.filter(
       (m) =>
         m.type ===
-        "Programming Language"
+        "ProgrammingLanguage"
     );
 
   const frameworks = metadata.filter(
@@ -448,21 +448,21 @@ const metadataIds = metadata
             error={false}
           >
             <InputLabel>
-              Programming Language *
+              ProgrammingLanguage *
             </InputLabel>
 
             <Select
               value={
                 selectedProgrammingLanguage
               }
-              label="Programming Language *"
+              label="ProgrammingLanguage *"
               onChange={(e) =>
                 setSelectedProgrammingLanguage(
                   e.target.value
                 )
               }
             >
-              {programmingLanguages.map(
+              {ProgrammingLanguages.map(
                 (language) => (
                   <MenuItem
                     key={language.id}

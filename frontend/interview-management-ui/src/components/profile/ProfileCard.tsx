@@ -16,7 +16,15 @@ function ProfileCard() {
   const email = user.email ?? "";
   const role = user.role || "User";
   const profilePicture = user.profilePicture ?? "";
+const createdAt = user.createdAt;
 
+const joinedOn = createdAt
+  ? new Date(createdAt).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    })
+  : "";
   const username =
     email && email.includes("@")
       ? email.split("@")[0]
@@ -95,9 +103,9 @@ function ProfileCard() {
           />
 
           <ProfileField
-            label="Joined On"
-            value="14 Jul 2026"
-          />
+  label="Joined On"
+  value={joinedOn}
+/>
 
           <Box>
             <Typography

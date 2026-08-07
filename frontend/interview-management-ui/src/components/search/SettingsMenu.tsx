@@ -24,7 +24,7 @@ function SettingsMenu() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const role = user.role || "Viewer";
 
-  console.log("Logged in role:", role);
+  "Logged in role:", role);
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 

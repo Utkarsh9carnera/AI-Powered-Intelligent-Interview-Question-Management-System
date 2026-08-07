@@ -22,6 +22,17 @@ function SearchHistory() {
     error,
   } = useSearchHistory();
 
+  // Remove duplicate search queries (case-insensitive)
+  const uniqueHistory = history.filter(
+    (item, index, self) =>
+      index ===
+      self.findIndex(
+        (h) =>
+          h.query.trim().toLowerCase() ===
+          item.query.trim().toLowerCase()
+      )
+  );
+
   return (
     <Paper
       elevation={0}
@@ -82,7 +93,7 @@ function SearchHistory() {
 
       {!loading && !error && (
         <List sx={{ p: 0 }}>
-          {history
+          {uniqueHistory
             .slice(0, 5)
             .map((item) => (
               <ListItem

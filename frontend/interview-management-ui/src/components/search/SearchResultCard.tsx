@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
@@ -12,6 +13,9 @@ type SearchResultCardProps = {
   id: string;
   number: number;
   title: string;
+  description: string;
+  answer: string;
+  codeExample?: string;
   topic: string;
   difficulty: "Easy" | "Medium" | "Hard";
 };
@@ -20,6 +24,7 @@ function SearchResultCard({
   id,
   number,
   title,
+  description,
   topic,
   difficulty,
 }: SearchResultCardProps) {
@@ -42,14 +47,10 @@ function SearchResultCard({
   return (
     <Card
       elevation={0}
-      onClick={() =>
-        navigate(`/questions/${id}`)
-      }
       sx={{
         mb: 2,
         borderRadius: 3,
         border: "1px solid #E5E7EB",
-        cursor: "pointer",
         transition: "0.2s",
         "&:hover": {
           borderColor: "#2563EB",
@@ -58,43 +59,72 @@ function SearchResultCard({
       }}
     >
       <CardContent>
-        <Box>
-          <Typography
-            sx={{
-              fontWeight: 700,
-              fontSize: 18,
-              mb: 2,
-            }}
-          >
-            {number}. {title}
-          </Typography>
+        <Typography
+          sx={{
+            fontWeight: 700,
+            fontSize: 18,
+            mb: 2,
+          }}
+        >
+          {number}. {title}
+        </Typography>
 
-          <Box
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            flexWrap: "wrap",
+            mb: 2,
+          }}
+        >
+          <Chip
+            label={topic}
+            size="small"
             sx={{
-              display: "flex",
-              gap: 1,
-              flexWrap: "wrap",
+              bgcolor: "#EEF2FF",
+              color: "#2563EB",
             }}
-          >
-            <Chip
-              label={topic}
-              size="small"
-              sx={{
-                bgcolor: "#EEF2FF",
-                color: "#2563EB",
-              }}
-            />
+          />
 
-            <Chip
-              label={difficulty}
-              size="small"
-              sx={{
-                bgcolor: difficultyBg,
-                color: difficultyColor,
-              }}
-            />
-          </Box>
+          <Chip
+            label={difficulty}
+            size="small"
+            sx={{
+              bgcolor: difficultyBg,
+              color: difficultyColor,
+            }}
+          />
         </Box>
+
+        <Typography
+          sx={{
+            color: "#64748B",
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 3,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            mb: 2,
+          }}
+        >
+          {description || "No description available."}
+        </Typography>
+
+        <Button
+          size="small"
+          sx={{
+            p: 0,
+            textTransform: "none",
+            fontWeight: 600,
+          }}
+          onClick={() =>
+  navigate(
+    `/questions/${encodeURIComponent(title)}`
+  )
+}
+        >
+          View Full Answer →
+        </Button>
       </CardContent>
     </Card>
   );

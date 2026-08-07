@@ -1,24 +1,26 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-
+import type { Question } from "../types/question";
 import questionService from "../services/questionService";
 
 export function useQuestionDetails() {
-  const { id } = useParams();
+  const { title } = useParams();
 
-  const [question, setQuestion] = useState<any>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!id) return;
+    if (!title) return;
 
     const load = async () => {
       try {
         setLoading(true);
 
         const response =
-          await questionService.getQuestionById(id);
+          await questionService.getQuestionByTitle(
+            decodeURIComponent(title)
+          );
 
         setQuestion(response.data.data);
       } catch (err: any) {
@@ -32,7 +34,7 @@ export function useQuestionDetails() {
     };
 
     load();
-  }, [id]);
+  }, [title]);
 
   return {
     question,

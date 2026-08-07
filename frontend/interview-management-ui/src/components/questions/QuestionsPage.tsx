@@ -29,7 +29,7 @@ function QuestionsPage() {
   const [organization, setOrganization] =
   useState("");
 
-const [Manager, setManager] =
+const [manager, setManager] =
   useState("");
 
 const [programmingLanguage, setProgrammingLanguage] =
@@ -74,8 +74,6 @@ const [snackbar, setSnackbar] =
   localStorage.getItem("user") ?? "{}"
 );
 
-console.log("User:", user);
-console.log("User ID:", user.userId);
   const {
   questions,
   loading,
@@ -97,19 +95,18 @@ const { statistics } =
           .toLowerCase()
           .includes(search.toLowerCase());
 
-      const matchesOrganization =
+     
+const matchesOrganization =
   organization === "" ||
   question.organization === organization;
 
 const matchesManager =
-  Manager === "" ||
-  question.manager ===
-    Manager;
+  manager === "" ||
+  question.manager === manager;
 
 const matchesProgrammingLanguage =
   programmingLanguage === "" ||
-  question.programmingLanguage ===
-    programmingLanguage;
+  question.programmingLanguage === programmingLanguage;
 
 const matchesFramework =
   framework === "" ||
@@ -123,10 +120,9 @@ const matchesLibrary =
   library === "" ||
   question.library === library;
 
-      const matchesDifficulty =
-        difficulty === "" ||
-        question.difficulty ===
-          difficulty;
+const matchesDifficulty =
+  difficulty === "" ||
+  question.difficulty === difficulty;
 
       const matchesStatus =
         status === "" ||
@@ -136,9 +132,9 @@ const matchesLibrary =
       return (
   matchesSearch &&
   matchesOrganization &&
-  matchesManager &&
-  matchesProgrammingLanguage &&
-  matchesFramework &&
+ matchesManager &&
+matchesProgrammingLanguage &&
+matchesFramework &&
   matchesConcept &&
   matchesDifficulty &&
   matchesLibrary &&
@@ -149,8 +145,8 @@ const matchesLibrary =
     questions,
     search,
     organization,
-    Manager,
-    programmingLanguage,
+   manager,
+programmingLanguage,
     framework,
     concept,
     library,
@@ -241,10 +237,8 @@ const matchesLibrary =
   organization={organization}
   onOrganizationChange={setOrganization}
 
-  Manager={Manager}
-  onManagerChange={
-    setManager
-  }
+  manager={manager}
+onManagerChange={setManager}
 
   
 

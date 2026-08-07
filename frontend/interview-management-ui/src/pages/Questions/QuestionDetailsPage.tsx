@@ -31,6 +31,15 @@ const {
   loading: historyLoading,
 } = useSearchHistory();
 const navigate = useNavigate();
+const uniqueHistory = history.filter(
+  (item, index, self) =>
+    index ===
+    self.findIndex(
+      (h) =>
+        h.query.trim().toLowerCase() ===
+        item.query.trim().toLowerCase()
+    )
+);
   if (loading) {
     return (
       <Box
@@ -324,26 +333,7 @@ const manager =
               />
             </Box>
 
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                mb: 2,
-              }}
-            >
-              <Typography color="text.secondary">
-                Created By
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                }}
-              >
-                {question.createdByName}
-              </Typography>
-            </Box>
+            
 
             <Box
               sx={{
@@ -489,7 +479,7 @@ const manager =
       No search history found.
     </Typography>
   ) : (
-    history.slice(0, 5).map((item) => (
+    uniqueHistory.slice(0, 5).map((item) => (
       <Box
   key={item.id}
   onClick={() =>

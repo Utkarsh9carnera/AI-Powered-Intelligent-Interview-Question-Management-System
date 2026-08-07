@@ -1,6 +1,7 @@
     using InterviewManagement.API.Attributes;
     using InterviewManagement.API.Common;
     using InterviewManagement.API.Data;
+    using InterviewManagement.API.DTOs.Metadata;
     using InterviewManagement.API.DTOs.Question;
     using InterviewManagement.API.Enums;
     using InterviewManagement.API.Models;
@@ -39,7 +40,18 @@ using InterviewManagement.API.DTOs.Question;
 
             if (!userExists)
                 throw new KeyNotFoundException("User not found.");
+var questionExists = await _context.Questions.AnyAsync(q =>
+    !q.IsDeleted &&
+    q.Title.Trim().ToLower() == dto.Title.Trim().ToLower());
 
+if (questionExists)
+{
+    return BadRequest(new ApiResponse<object>
+    {
+        Success = false,
+        Message = "A question with the same title already exists."
+    });
+}
             var question = new Question
             {
                 Title = dto.Title,
@@ -52,16 +64,16 @@ using InterviewManagement.API.DTOs.Question;
             _context.Questions.Add(question);
 
             await _context.SaveChangesAsync();
-    Console.WriteLine("========== METADATA RECEIVED ==========");
+
 
     foreach (var id in dto.MetadataIds)
     {
         var metadata = await _context.Metadata.FindAsync(id);
 
-        Console.WriteLine($"{metadata?.Type} -> {metadata?.Value}");
+
     }
 
-    Console.WriteLine("=======================================");
+
             foreach (var metadataId in dto.MetadataIds)
             {
                 var metadataExists = await _context.Metadata
@@ -105,40 +117,15 @@ using InterviewManagement.API.DTOs.Question;
                     CodeExample = q.CodeExample,
                     IsActive = !q.IsDeleted,
 
-                    Organization = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Organization")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Manager = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Manager")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    ProgrammingLanguage = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Programming Language")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Framework = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Framework")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Concept = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Concept")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Difficulty = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Difficulty")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Library = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Library")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
+                    Metadata = q.QuestionMetadata
+    .Select(qm => new MetadataResponseDto
+    {
+        Id = qm.Metadata.Id,
+        Type = qm.Metadata.Type,
+        Value = qm.Metadata.Value,
+        Description = qm.Metadata.Description
+    })
+    .ToList(),
                     CreatedBy = q.CreatedBy,
 
                     CreatedByName = q.CreatedByUser.Name,
@@ -225,40 +212,15 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
             CodeExample = q.CodeExample,
             IsActive = !q.IsDeleted,
 
-            Organization = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Organization")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            Manager = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Manager")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            ProgrammingLanguage = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Programming Language")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            Framework = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Framework")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            Concept = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Concept")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            Difficulty = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Difficulty")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
-
-            Library = q.QuestionMetadata
-                .Where(qm => qm.Metadata.Type == "Library")
-                .Select(qm => qm.Metadata.Value)
-                .FirstOrDefault() ?? "-",
+           Metadata = q.QuestionMetadata
+    .Select(qm => new MetadataResponseDto
+    {
+        Id = qm.Metadata.Id,
+        Type = qm.Metadata.Type,
+        Value = qm.Metadata.Value,
+        Description = qm.Metadata.Description
+    })
+    .ToList(),
 
             CreatedBy = q.CreatedBy,
             CreatedByName = q.CreatedByUser.Name,
@@ -303,40 +265,15 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
 
                     IsActive = !q.IsDeleted,
 
-                    Organization = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Organization")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Manager = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Manager")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    ProgrammingLanguage = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Programming Language")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Framework = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Framework")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Concept = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Concept")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Difficulty = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Difficulty")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Library = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Library")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
+                  Metadata = q.QuestionMetadata
+    .Select(qm => new MetadataResponseDto
+    {
+        Id = qm.Metadata.Id,
+        Type = qm.Metadata.Type,
+        Value = qm.Metadata.Value,
+        Description = qm.Metadata.Description
+    })
+    .ToList(),
                     CreatedBy = q.CreatedBy,
 
                     CreatedByName = q.CreatedByUser.Name,
@@ -350,7 +287,7 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
                 throw new KeyNotFoundException("Question not found.");
                 if (string.IsNullOrWhiteSpace(question.Answer))
     {
-        Console.WriteLine($"Generating AI answer for: {question.Title}");
+
 
         var aiPrompt = question.Title;
 
@@ -376,7 +313,57 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
                 Data = question
             });
         }
+// GET: api/v1/questions/by-title/{title}
+[PermissionAuthorize("Question", PermissionAction.View)]
+[HttpGet("by-title/{title}")]
+public async Task<ActionResult<ApiResponse<QuestionResponseDto>>> GetQuestionByTitle(
+    string title)
+{
+    title = Uri.UnescapeDataString(title);
 
+    var question = await _context.Questions
+        .Include(q => q.CreatedByUser)
+        .Include(q => q.QuestionMetadata)
+            .ThenInclude(qm => qm.Metadata)
+        .Where(q =>
+            !q.IsDeleted &&
+            q.Title == title)
+        .Select(q => new QuestionResponseDto
+        {
+            Id = q.Id,
+            Title = q.Title,
+            Description = q.Description,
+            Answer = q.Answer,
+            CodeExample = q.CodeExample,
+            IsActive = !q.IsDeleted,
+
+            Metadata = q.QuestionMetadata
+                .Select(qm => new MetadataResponseDto
+                {
+                    Id = qm.Metadata.Id,
+                    Type = qm.Metadata.Type,
+                    Value = qm.Metadata.Value,
+                    Description = qm.Metadata.Description
+                })
+                .ToList(),
+
+            CreatedBy = q.CreatedBy,
+            CreatedByName = q.CreatedByUser.Name,
+            CreatedAt = q.CreatedAt,
+            UpdatedAt = q.UpdatedAt
+        })
+        .FirstOrDefaultAsync();
+
+    if (question == null)
+        throw new KeyNotFoundException("Question not found.");
+
+    return Ok(new ApiResponse<QuestionResponseDto>
+    {
+        Success = true,
+        Message = "Question retrieved successfully.",
+        Data = question
+    });
+}
         // PUT: api/v1/questions/{id}
         [PermissionAuthorize("Question", PermissionAction.Update)]
         [HttpPut("{id}")]
@@ -448,40 +435,15 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
             CodeExample = q.CodeExample,
                     IsActive = !q.IsDeleted,
 
-                Organization = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Organization")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Manager = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Manager")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    ProgrammingLanguage = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Programming Language")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Framework = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Framework")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Concept = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Concept")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Difficulty = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Difficulty")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Library = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Library")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
+               Metadata = q.QuestionMetadata
+    .Select(qm => new MetadataResponseDto
+    {
+        Id = qm.Metadata.Id,
+        Type = qm.Metadata.Type,
+        Value = qm.Metadata.Value,
+        Description = qm.Metadata.Description
+    })
+    .ToList(),
                     CreatedBy = q.CreatedBy,
 
                     CreatedByName = q.CreatedByUser.Name,
@@ -537,40 +499,15 @@ public async Task<ActionResult<ApiResponse<PagedResponseDto<QuestionResponseDto>
             Answer = q.Answer,
             CodeExample = q.CodeExample,
 
-            Organization = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Organization")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Manager = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Manager")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    ProgrammingLanguage = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Programming Language")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Framework = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Framework")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Concept = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Concept")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Difficulty = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Difficulty")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
-
-    Library = q.QuestionMetadata
-        .Where(qm => qm.Metadata.Type == "Library")
-        .Select(qm => qm.Metadata.Value)
-        .FirstOrDefault() ?? "-",
+           Metadata = q.QuestionMetadata
+    .Select(qm => new MetadataResponseDto
+    {
+        Id = qm.Metadata.Id,
+        Type = qm.Metadata.Type,
+        Value = qm.Metadata.Value,
+        Description = qm.Metadata.Description
+    })
+    .ToList(),
             CreatedBy = q.CreatedBy,
             CreatedByName = q.CreatedByUser.Name,
             CreatedAt = q.CreatedAt,

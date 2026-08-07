@@ -118,16 +118,13 @@ function UploadDialog({
       setUploading(true);
 
       const response =
-        await uploadSpreadsheet(selectedFile);
+  await uploadSpreadsheet(selectedFile);
 
-      console.log(response);
+showSnackbar(
+  "Spreadsheet uploaded successfully.",
+  "success"
+);
 
-      showSnackbar(
-        "Spreadsheet uploaded successfully.",
-        "success"
-      );
-
-      // Refresh parent page
       onUploadSuccess();
 
       setSelectedFile(null);
