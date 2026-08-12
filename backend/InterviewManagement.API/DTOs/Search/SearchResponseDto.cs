@@ -1,5 +1,6 @@
 namespace InterviewManagement.API.DTOs.Search;
 using InterviewManagement.API.DTOs.Metadata;
+
 public class SearchResponseDto
 {
     public Guid QuestionId { get; set; }

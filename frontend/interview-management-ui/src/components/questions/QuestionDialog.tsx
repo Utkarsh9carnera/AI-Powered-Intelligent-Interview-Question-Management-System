@@ -114,8 +114,8 @@ setCodeExample(question.codeExample ?? "");
       );
 
       setSelectedProgrammingLanguage(
-        question.ProgrammingLanguage
-      );
+    question.programmingLanguage
+);
 
       setSelectedFramework(
         question.framework

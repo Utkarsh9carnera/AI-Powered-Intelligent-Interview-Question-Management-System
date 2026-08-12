@@ -1,11 +1,12 @@
-import ManageUsersPage from "./ManageUsersPage";
+import UsersPage from "./components/UsersPage";
 
 function AdminsPage() {
   return (
-    <ManageUsersPage
+    <UsersPage
       title="Manage Admins"
-      role="Admin"
-      roleId="731E5EEB-DC66-41FE-A84C-25C7BFF23291"
+      description="View, manage and organize all admins."
+      buttonText="+ ADD ADMIN"
+      roleName="Admin"
     />
   );
 }

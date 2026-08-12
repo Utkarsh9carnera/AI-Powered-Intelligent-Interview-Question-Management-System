@@ -20,7 +20,7 @@ type QuestionFiltersProps = {
   organization: string;
   onOrganizationChange: (value: string) => void;
 
-  Manager: string;
+  manager: string;
   onManagerChange: (
     value: string
   ) => void;
@@ -40,7 +40,7 @@ function QuestionFilters({
   organization,
   onOrganizationChange,
 
-  Manager,
+  manager,
   onManagerChange,
 
  
@@ -139,7 +139,7 @@ useEffect(() => {
       </Select>
 
      <Select
-  value={Manager}
+  value={manager}
   displayEmpty
   renderValue={(selected) =>
     selected || "Manager"

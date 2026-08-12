@@ -179,8 +179,17 @@ builder.Services.AddControllers()
 // ==============================
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+    {
+        npgsqlOptions.CommandTimeout(120);
+    });
+
+    options.EnableDetailedErrors();
+    options.EnableSensitiveDataLogging();
+});
 
 // ==============================
 // Swagger
@@ -223,21 +232,18 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+// using (var scope = app.Services.CreateScope())
+// {
+//     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-    await DatabaseSeeder.SeedAsync(context);
-}
+//     await DatabaseSeeder.SeedAsync(context);
+// }
 // ==============================
 // Middleware
 // ==============================
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 

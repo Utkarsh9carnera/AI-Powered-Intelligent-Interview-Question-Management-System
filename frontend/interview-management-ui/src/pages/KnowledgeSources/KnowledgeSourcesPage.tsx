@@ -1,5 +1,5 @@
 import DashboardLayout from "../../components/dashboard/DashboardLayout";
-import KnowledgeSourcesHome from "./KnowledgeSourcesHome";
+import KnowledgeSourcesHome from "./KnowledgeSourcesHome.tsx";
 
 function KnowledgeSourcesPage() {
     return (
