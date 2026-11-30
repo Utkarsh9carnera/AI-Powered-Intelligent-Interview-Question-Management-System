@@ -3,11 +3,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-COPY InterviewManagement.API.csproj ./
+COPY backend/InterviewManagement.API/InterviewManagement.API.csproj ./
 RUN dotnet restore InterviewManagement.API.csproj
 
-COPY . ./
-RUN dotnet publish InterviewManagement.API.csproj -c Release -o /app/publish
+COPY backend/InterviewManagement.API/ ./
+RUN dotnet publish InterviewManagement.API.csproj -c Release -o /app/publish --no-restore
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:8.0

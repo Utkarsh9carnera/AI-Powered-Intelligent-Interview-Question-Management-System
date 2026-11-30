@@ -201,7 +201,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 
     options.EnableDetailedErrors();
-    options.EnableSensitiveDataLogging();
 });
 
 // ==============================
