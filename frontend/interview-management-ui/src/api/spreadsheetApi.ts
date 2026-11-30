@@ -6,7 +6,7 @@ export const uploadSpreadsheet = async (file: File) => {
   formData.append("File", file);
 
   const response = await api.post(
-    "/Spreadsheet/upload",
+    "/api/v1/Spreadsheet/upload",
     formData,
     {
       headers: {
@@ -19,7 +19,7 @@ export const uploadSpreadsheet = async (file: File) => {
 };
 
 export const getAllSpreadsheets = async () => {
-  const response = await api.get("/Spreadsheet");
+  const response = await api.get("/api/v1/Spreadsheet");
 
   return response.data;
 };
