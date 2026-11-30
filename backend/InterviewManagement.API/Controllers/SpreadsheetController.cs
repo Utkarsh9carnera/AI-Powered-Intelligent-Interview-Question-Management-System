@@ -18,7 +18,7 @@ public class SpreadsheetController : ControllerBase
     public async Task<IActionResult> UploadSpreadsheet([FromForm] UploadSpreadsheetDto dto)
     {
         // TODO: Replace with logged-in user's ID once JWT authentication is implemented.
-        Guid uploadedBy = Guid.Parse("5B68435D-FB4C-4142-8362-D280DEA22AB0");
+        Guid uploadedBy = Guid.Parse("340f11d8-fb55-482d-b178-2457e378a985");
 
         await _spreadsheetService.UploadSpreadsheetAsync(dto, uploadedBy);
 
