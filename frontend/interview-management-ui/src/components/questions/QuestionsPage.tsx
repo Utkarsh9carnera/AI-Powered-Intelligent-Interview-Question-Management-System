@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -32,19 +32,19 @@ function QuestionsPage() {
 const [manager, setManager] =
   useState("");
 
-const [programmingLanguage, setProgrammingLanguage] =
+const [programmingLanguage] =
   useState("");
 
-const [framework, setFramework] =
+const [framework] =
   useState("");
 
-const [concept, setConcept] =
+const [concept] =
   useState("");
 
-const [library, setLibrary] =
+const [library] =
   useState("");
 
-  const [difficulty, setDifficulty] =
+  const [difficulty] =
     useState("");
 
   const [status, setStatus] =

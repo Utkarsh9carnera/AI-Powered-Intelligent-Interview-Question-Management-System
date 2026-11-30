@@ -117,8 +117,7 @@ function UploadDialog({
     try {
       setUploading(true);
 
-      const response =
-  await uploadSpreadsheet(selectedFile);
+      await uploadSpreadsheet(selectedFile);
 
 showSnackbar(
   "Spreadsheet uploaded successfully.",

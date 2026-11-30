@@ -28,9 +28,6 @@ function SearchHistoryPage() {
   const [search, setSearch] =
     useState("");
 
-  const [user] =
-    useState("");
-
   const [viewOpen, setViewOpen] =
     useState(false);
 

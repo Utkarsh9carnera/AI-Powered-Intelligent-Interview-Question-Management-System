@@ -11,7 +11,6 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
 import SettingsMenu from "./SettingsMenu";
 

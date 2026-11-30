@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   InputBase,
   MenuItem,
   Paper,
@@ -11,7 +10,6 @@ import metadataService from "../../services/metadataService";
 import type { FilterOptions } from "../../types/metadata";
 
 import SearchIcon from "@mui/icons-material/Search";
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 
 type QuestionFiltersProps = {
   search: string;

@@ -130,7 +130,7 @@ const handleDelete = async (id: string) => {
   }
 };
 const handlePageChange = (
-  event: unknown,
+  _event: unknown,
   newPage: number
 ) => {
   setPage(newPage);
