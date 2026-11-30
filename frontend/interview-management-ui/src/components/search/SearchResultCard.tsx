@@ -21,7 +21,6 @@ type SearchResultCardProps = {
 };
 
 function SearchResultCard({
-  id,
   number,
   title,
   description,
@@ -118,10 +117,10 @@ function SearchResultCard({
             fontWeight: 600,
           }}
           onClick={() =>
-  navigate(
-    `/questions/${encodeURIComponent(title)}`
-  )
-}
+            navigate(
+              `/questions/${encodeURIComponent(title)}`
+            )
+          }
         >
           View Full Answer →
         </Button>

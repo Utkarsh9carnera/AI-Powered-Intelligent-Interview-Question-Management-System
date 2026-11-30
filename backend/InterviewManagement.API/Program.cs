@@ -51,6 +51,8 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
+builder.Services.AddScoped<JDTextExtractor>();
+builder.Services.AddScoped<IInterviewGeneratorService, InterviewGeneratorService>();
 builder.Services.AddScoped<ISearchHistoryService, SearchHistoryService>();
 // Authorization Handler
 builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
@@ -181,11 +183,22 @@ builder.Services.AddControllers()
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    var databaseProvider = builder.Configuration["DatabaseProvider"];
 
-    options.UseNpgsql(connectionString, npgsqlOptions =>
+    if (string.Equals(databaseProvider, "Postgres", StringComparison.OrdinalIgnoreCase))
     {
-        npgsqlOptions.CommandTimeout(120);
-    });
+        options.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.CommandTimeout(120);
+        });
+    }
+    else
+    {
+        options.UseSqlServer(connectionString, sqlServerOptions =>
+        {
+            sqlServerOptions.CommandTimeout(120);
+        });
+    }
 
     options.EnableDetailedErrors();
     options.EnableSensitiveDataLogging();

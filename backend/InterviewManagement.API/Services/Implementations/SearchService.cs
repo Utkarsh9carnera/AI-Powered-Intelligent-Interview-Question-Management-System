@@ -1,9 +1,12 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Collections.Concurrent;
 using InterviewManagement.API.Data;
 using InterviewManagement.API.DTOs.Search;
 using InterviewManagement.API.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 using InterviewManagement.API.DTOs.Metadata;
+using InterviewManagement.API.Models;
 namespace InterviewManagement.API.Services.Implementations
 {
     public class SearchService : ISearchService
@@ -11,20 +14,30 @@ namespace InterviewManagement.API.Services.Implementations
         private readonly ApplicationDbContext _context;
         private readonly ISearchHistoryService _searchHistoryService;
         private readonly IAuditLogService _auditLogService;
-private readonly IGroqService _groqService;
-        public SearchService(
-    ApplicationDbContext context,
-    ISearchHistoryService searchHistoryService,
-    IAuditLogService auditLogService,
-   IGroqService groqService)
-{
-    _context = context;
-    _searchHistoryService = searchHistoryService;
-    _auditLogService = auditLogService;
-    _groqService = groqService;
-}
+        private readonly IGroqService _groqService;
 
-        public async Task<SearchResultDto> SearchQuestionsAsync(SearchRequestDto request)
+        // Runtime conversational state. Shared across service instances.
+        private static readonly ConcurrentDictionary<Guid, AiSearchFilter>
+            ActiveFilters = new();
+
+        public SearchService(
+            ApplicationDbContext context,
+            ISearchHistoryService searchHistoryService,
+            IAuditLogService auditLogService,
+            IGroqService groqService)
+        {
+            _context = context;
+            _searchHistoryService = searchHistoryService;
+            _auditLogService = auditLogService;
+            _groqService = groqService;
+        }
+
+        // =========================================================
+        // NORMAL DATABASE SEARCH
+        // =========================================================
+
+        public async Task<SearchResultDto> SearchQuestionsAsync(
+            SearchRequestDto request)
         {
             var query = _context.Questions
                 .Include(q => q.CreatedByUser)
@@ -33,37 +46,31 @@ private readonly IGroqService _groqService;
                 .Where(q => !q.IsDeleted)
                 .AsQueryable();
 
-            // Keyword Search
             if (!string.IsNullOrWhiteSpace(request.Keyword))
             {
                 query = query.Where(q =>
-    q.Title.Contains(request.Keyword) ||
-    q.Description.Contains(request.Keyword) ||
-    (q.Answer != null && q.Answer.Contains(request.Keyword)));
+                    q.Title.Contains(request.Keyword) ||
+                    q.Description.Contains(request.Keyword) ||
+                    (q.Answer != null && q.Answer.Contains(request.Keyword)));
             }
 
-            // Metadata Filter
             if (request.MetadataIds.Any())
             {
                 query = query.Where(q =>
                     request.MetadataIds.All(metadataId =>
-                        q.QuestionMetadata.Any(qm => qm.MetadataId == metadataId)));
+                        q.QuestionMetadata.Any(qm =>
+                            qm.MetadataId == metadataId)));
             }
 
-            // Sorting
             query = request.SortBy switch
             {
                 "Newest" => query.OrderByDescending(q => q.CreatedAt),
-
                 "Oldest" => query.OrderBy(q => q.CreatedAt),
-
-                _ => query.OrderByDescending(q => q.CreatedAt) // Relevance (temporary)
+                _ => query.OrderByDescending(q => q.CreatedAt)
             };
 
-            // Total Records BEFORE pagination
             var totalRecords = await query.CountAsync();
 
-            // Pagination
             var questions = await query
                 .Skip((request.PageNumber - 1) * request.PageSize)
                 .Take(request.PageSize)
@@ -71,58 +78,45 @@ private readonly IGroqService _groqService;
 
             var result = new List<SearchResponseDto>();
 
-foreach (var q in questions)
-{
-    
-    result.Add(new SearchResponseDto
-{
-    QuestionId = q.Id,
-    Title = q.Title,
-    Answer = q.Answer,
-    Description = q.Description,
-    CodeExample = q.CodeExample,
-    CreatedBy = q.CreatedBy,
-    CreatedByName = q.CreatedByUser.Name,
-    CreatedAt = q.CreatedAt,
-    Metadata = q.QuestionMetadata
-        .Select(qm => new MetadataResponseDto
-        {
-            Id = qm.Metadata.Id,
-            Type = qm.Metadata.Type,
-            Value = qm.Metadata.Value,
-            Description = qm.Metadata.Description
-        })
-        .ToList()
-});
-}
+            foreach (var q in questions)
+            {
+                result.Add(new SearchResponseDto
+                {
+                    QuestionId = q.Id,
+                    Title = q.Title,
+                    Answer = q.Answer,
+                    Description = q.Description,
+                    CodeExample = q.CodeExample,
+                    CreatedBy = q.CreatedBy,
+                    CreatedByName = q.CreatedByUser.Name,
+                    CreatedAt = q.CreatedAt,
+                    Metadata = q.QuestionMetadata
+                        .Select(qm => new MetadataResponseDto
+                        {
+                            Id = qm.Metadata.Id,
+                            Type = qm.Metadata.Type,
+                            Value = qm.Metadata.Value,
+                            Description = qm.Metadata.Description
+                        })
+                        .ToList()
+                });
+            }
 
-            // Save Search History
             try
             {
-
-
-
-
-
                 await _searchHistoryService.SaveSearchHistoryAsync(
                     request.UserId,
                     request.Keyword ?? string.Empty,
                     request.MetadataIds.Any()
                         ? string.Join(",", request.MetadataIds)
                         : "No Filters",
-                    "Database Search"
-                );
-
-
-
+                    "Database Search");
             }
             catch (Exception ex)
             {
-
-
+                Console.WriteLine($"Search history save failed: {ex.Message}");
             }
 
-            // Save Audit Log
             await _auditLogService.SaveAuditLogAsync(
                 request.UserId,
                 "Search",
@@ -132,8 +126,7 @@ foreach (var q in questions)
                 $"User searched for '{request.Keyword ?? "All Questions"}'",
                 null,
                 "Information",
-                "SearchService"
-            );
+                "SearchService");
 
             return new SearchResultDto
             {
@@ -142,219 +135,419 @@ foreach (var q in questions)
                 PageSize = request.PageSize,
                 Questions = result
             };
-            
         }
+
+        // =========================================================
+        // AI SEARCH
+        // =========================================================
+
         public async Task<SearchResultDto> SearchByAiAsync(
-    string prompt,
-    Guid userId,
-    List<Guid> metadataIds)
-{
-    var filters = await _groqService.ExtractFiltersAsync(prompt);
-
-
-
-    var query = _context.Questions
-        .Include(q => q.CreatedByUser)
-        .Include(q => q.QuestionMetadata)
-            .ThenInclude(qm => qm.Metadata)
-        .Where(q => !q.IsDeleted)
-        .AsQueryable();
-
-    // Organization
-
-
-
-// Programming Language
-if (!string.IsNullOrWhiteSpace(filters.ProgrammingLanguage))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Programming Language" &&
-            qm.Metadata.Value.Contains(filters.ProgrammingLanguage)));
-}
-
-// Framework
-if (!string.IsNullOrWhiteSpace(filters.Framework))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Framework" &&
-            qm.Metadata.Value.Contains(filters.Framework)));
-}
-
-// Concept
-if (!string.IsNullOrWhiteSpace(filters.Concept))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Concept" &&
-            qm.Metadata.Value.Contains(filters.Concept)));
-}
-
-// Difficulty
-if (!string.IsNullOrWhiteSpace(filters.Difficulty))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Difficulty" &&
-            qm.Metadata.Value.Contains(filters.Difficulty)));
-}
-
-// Library
-if (!string.IsNullOrWhiteSpace(filters.Library))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Library" &&
-            qm.Metadata.Value.Contains(filters.Library)));
-}
-
-    if (!string.IsNullOrWhiteSpace(filters.Organization))
-    {
-        query = query.Where(q =>
-            q.QuestionMetadata.Any(qm =>
-                qm.Metadata.Type == "Organization" &&
-                qm.Metadata.Value.Contains(filters.Organization)));
-    }
-    if (!string.IsNullOrWhiteSpace(filters.Keyword))
-{
-    query = query.Where(q =>
-        q.Title.Contains(filters.Keyword) ||
-        q.Description.Contains(filters.Keyword) ||
-        (q.Answer != null && q.Answer.Contains(filters.Keyword)));
-}
-    // Manager
-if (!string.IsNullOrWhiteSpace(filters.Manager))
-{
-    query = query.Where(q =>
-        q.QuestionMetadata.Any(qm =>
-            qm.Metadata.Type == "Manager" &&
-            qm.Metadata.Value.Contains(filters.Manager)));
-}
-
-    // Save query before applying sidebar filters
-var filterQuery = query;
-    // Apply UI Filters also
-if (metadataIds.Any())
-{
-    query = query.Where(q =>
-        metadataIds.All(id =>
-            q.QuestionMetadata.Any(qm => qm.MetadataId == id)));
-}
-if (!string.IsNullOrWhiteSpace(filters.Concept))
-{
-    query = query.Where(q =>
-    q.Title.Contains(filters.Concept) ||
-    q.Description.Contains(filters.Concept) ||
-    (q.Answer != null &&
-     q.Answer.Contains(filters.Concept)));
-}
-
-// Random question
-if (filters.Random)
-{
-    query = query.OrderBy(q => Guid.NewGuid());
-}
-
-// Sorting
-if (filters.SortBy == "Newest")
-{
-    query = query.OrderByDescending(q => q.CreatedAt);
-}
-else if (filters.SortBy == "Oldest")
-{
-    query = query.OrderBy(q => q.CreatedAt);
-}
-
-// Limit number of results
-if (filters.ResultCount > 0)
-{
-    query = query.Take(filters.ResultCount);
-}
-
-
-
-// Build sidebar filters BEFORE checkbox filters are applied
-var filterQuestions = await filterQuery.ToListAsync();
-
-var availableFilters = filterQuestions
-    .SelectMany(q => q.QuestionMetadata)
-    .GroupBy(qm => qm.Metadata.Type)
-    .ToDictionary(
-        g => g.Key,
-        g => g.Select(qm => new MetadataResponseDto
+            string prompt,
+            Guid userId,
+            List<Guid> metadataIds)
         {
-            Id = qm.Metadata.Id,
-            Type = qm.Metadata.Type,
-            Value = qm.Metadata.Value,
-            Description = qm.Metadata.Description
-        })
-        .DistinctBy(x => x.Id)
-        .OrderBy(x => x.Value)
-        .ToList()
-    );
-    // Final filtered questions
-var questions = await query.ToListAsync();
-    var result = new List<SearchResponseDto>();
+            metadataIds ??= new List<Guid>();
 
-foreach (var q in questions)
-{
-    
+            var normalizedPrompt = prompt.Trim();
 
-    result.Add(new SearchResponseDto
-{
-    QuestionId = q.Id,
-    Title = q.Title,
-    Answer = q.Answer,
-    Description = q.Description,
-    CodeExample = q.CodeExample,
-    CreatedBy = q.CreatedBy,
-    CreatedByName = q.CreatedByUser.Name,
-    CreatedAt = q.CreatedAt,
-    Metadata = q.QuestionMetadata
-        .Select(qm => new MetadataResponseDto
+            // Detect an explicit new search.
+            bool isNewSearch = Regex.IsMatch(
+                normalizedPrompt,
+                @"\b(new\s+search|start\s+(a\s+)?new\s+search|reset\s+search|clear\s+(the\s+)?filters)\b",
+                RegexOptions.IgnoreCase);
+
+            if (isNewSearch)
+            {
+                ActiveFilters.TryRemove(userId, out _);
+            }
+
+            // -----------------------------------------------------
+            // LOAD EXISTING ACTIVE FILTERS
+            // -----------------------------------------------------
+
+            var currentState = ActiveFilters.TryGetValue(userId, out var existing)
+                ? CloneFilters(existing)
+                : new AiSearchFilter();
+
+            // -----------------------------------------------------
+            // EXTRACT CURRENT PROMPT
+            // -----------------------------------------------------
+
+            var recentSearches =
+                await _searchHistoryService.GetRecentSearchHistoryAsync(userId, 5);
+
+            var conversationContext = string.Join(
+                "\n",
+                recentSearches.Select((search, index) =>
+                    $"Previous search {index + 1}: {search.Query}"));
+
+            var extracted = await _groqService.ExtractFiltersAsync(
+                normalizedPrompt,
+                conversationContext);
+
+            // -----------------------------------------------------
+            // MERGE NEW FILTERS INTO ACTIVE STATE
+            // -----------------------------------------------------
+
+            var merged = MergeFilters(currentState, extracted, normalizedPrompt);
+
+            // -----------------------------------------------------
+            // DETERMINISTIC MANAGER EXTRACTION
+            // -----------------------------------------------------
+
+            var managerMatch = Regex.Match(
+                normalizedPrompt,
+                @"(?:asked\s+by|questions?\s+by|interviewed\s+by)\s+([A-Za-z][A-Za-z\s.'-]*?)(?=\s+(?:from|at|in|about|on|for|with)\b|[?.!,]|$)",
+                RegexOptions.IgnoreCase);
+
+            if (managerMatch.Success)
+            {
+                merged.Manager = managerMatch.Groups[1].Value.Trim();
+            }
+
+            // -----------------------------------------------------
+            // ALL = REMOVE RESULT LIMIT
+            // -----------------------------------------------------
+
+            if (Regex.IsMatch(
+                normalizedPrompt,
+                @"\b(all|everything|every)\b",
+                RegexOptions.IgnoreCase))
+            {
+                merged.ResultCount = 0;
+            }
+
+            // -----------------------------------------------------
+            // EXPLICIT COUNT HANDLING
+            // -----------------------------------------------------
+
+            var countMatch = Regex.Match(
+                normalizedPrompt,
+                @"\b(?:show|give|fetch|get|find|return)\s+(?:me\s+)?(\d+)\b",
+                RegexOptions.IgnoreCase);
+
+            if (countMatch.Success &&
+                int.TryParse(countMatch.Groups[1].Value, out var count))
+            {
+                merged.ResultCount = count;
+            }
+
+            // -----------------------------------------------------
+            // DIFFICULTY HANDLING
+            // -----------------------------------------------------
+
+            if (Regex.IsMatch(normalizedPrompt, @"\b(easier|easy)\b", RegexOptions.IgnoreCase))
+            {
+                merged.Difficulty = "Easy";
+            }
+            else if (Regex.IsMatch(normalizedPrompt, @"\b(harder|hard)\b", RegexOptions.IgnoreCase))
+            {
+                merged.Difficulty = "Hard";
+            }
+            else if (Regex.IsMatch(normalizedPrompt, @"\bmedium\b", RegexOptions.IgnoreCase))
+            {
+                merged.Difficulty = "Medium";
+            }
+
+            // -----------------------------------------------------
+            // SAVE ACTIVE STATE
+            // -----------------------------------------------------
+
+            ActiveFilters[userId] = CloneFilters(merged);
+
+            // -----------------------------------------------------
+            // DEBUG
+            // -----------------------------------------------------
+
+            Console.WriteLine("========================================");
+            Console.WriteLine(" AI SEARCH ACTIVE FILTER STATE");
+            Console.WriteLine("========================================");
+            Console.WriteLine($"Prompt: {normalizedPrompt}");
+            Console.WriteLine(JsonSerializer.Serialize(
+                merged,
+                new JsonSerializerOptions { WriteIndented = true }));
+            Console.WriteLine("========================================");
+
+            // -----------------------------------------------------
+            // BUILD DATABASE QUERY
+            // -----------------------------------------------------
+
+            var query = _context.Questions
+                .Include(q => q.CreatedByUser)
+                .Include(q => q.QuestionMetadata)
+                    .ThenInclude(qm => qm.Metadata)
+                .Where(q => !q.IsDeleted)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(merged.Organization))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Organization" &&
+                        qm.Metadata.Value.Contains(merged.Organization)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.ProgrammingLanguage))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Programming Language" &&
+                        qm.Metadata.Value.Contains(merged.ProgrammingLanguage)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Framework))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Framework" &&
+                        qm.Metadata.Value.Contains(merged.Framework)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Concept))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Concept" &&
+                        qm.Metadata.Value.Contains(merged.Concept)) ||
+                    q.Title.Contains(merged.Concept) ||
+                    q.Description.Contains(merged.Concept) ||
+                    (q.Answer != null && q.Answer.Contains(merged.Concept)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Difficulty))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Difficulty" &&
+                        qm.Metadata.Value.Contains(merged.Difficulty)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Library))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Library" &&
+                        qm.Metadata.Value.Contains(merged.Library)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Keyword))
+            {
+                query = query.Where(q =>
+                    q.Title.Contains(merged.Keyword) ||
+                    q.Description.Contains(merged.Keyword) ||
+                    (q.Answer != null && q.Answer.Contains(merged.Keyword)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(merged.Manager))
+            {
+                query = query.Where(q =>
+                    q.QuestionMetadata.Any(qm =>
+                        qm.Metadata.Type == "Manager" &&
+                        qm.Metadata.Value.Contains(merged.Manager)));
+            }
+
+            // -----------------------------------------------------
+            // AVAILABLE FILTERS
+            // -----------------------------------------------------
+
+            var filterQuestions = await query.ToListAsync();
+
+            var availableFilters = filterQuestions
+                .SelectMany(q => q.QuestionMetadata)
+                .GroupBy(qm => qm.Metadata.Type)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(qm => new MetadataResponseDto
+                    {
+                        Id = qm.Metadata.Id,
+                        Type = qm.Metadata.Type,
+                        Value = qm.Metadata.Value,
+                        Description = qm.Metadata.Description
+                    })
+                    .DistinctBy(x => x.Id)
+                    .OrderBy(x => x.Value)
+                    .ToList());
+
+            // -----------------------------------------------------
+            // SIDEBAR METADATA FILTERS
+            // -----------------------------------------------------
+
+            if (metadataIds.Any())
+            {
+                query = query.Where(q =>
+                    metadataIds.All(id =>
+                        q.QuestionMetadata.Any(qm =>
+                            qm.MetadataId == id)));
+            }
+
+            // -----------------------------------------------------
+            // SORTING
+            // -----------------------------------------------------
+
+            if (merged.Random)
+            {
+                query = query.OrderBy(q => Guid.NewGuid());
+            }
+            else
+            {
+                query = merged.SortBy switch
+                {
+                    "Newest" => query.OrderByDescending(q => q.CreatedAt),
+                    "Oldest" => query.OrderBy(q => q.CreatedAt),
+                    _ => query.OrderByDescending(q => q.CreatedAt)
+                };
+            }
+
+            // -----------------------------------------------------
+            // RESULT LIMIT
+            // -----------------------------------------------------
+
+            if (merged.ResultCount > 0)
+            {
+                query = query.Take(merged.ResultCount);
+            }
+
+            // -----------------------------------------------------
+            // FETCH RESULTS
+            // -----------------------------------------------------
+
+            var questions = await query.ToListAsync();
+
+            var result = questions.Select(q => new SearchResponseDto
+            {
+                QuestionId = q.Id,
+                Title = q.Title,
+                Answer = q.Answer,
+                Description = q.Description,
+                CodeExample = q.CodeExample,
+                CreatedBy = q.CreatedBy,
+                CreatedByName = q.CreatedByUser.Name,
+                CreatedAt = q.CreatedAt,
+                Metadata = q.QuestionMetadata
+                    .Select(qm => new MetadataResponseDto
+                    {
+                        Id = qm.Metadata.Id,
+                        Type = qm.Metadata.Type,
+                        Value = qm.Metadata.Value,
+                        Description = qm.Metadata.Description
+                    })
+                    .ToList()
+            }).ToList();
+
+            // -----------------------------------------------------
+            // SAVE SEARCH HISTORY
+            // -----------------------------------------------------
+
+            await _searchHistoryService.SaveSearchHistoryAsync(
+                userId,
+                normalizedPrompt,
+                metadataIds.Any()
+                    ? string.Join(",", metadataIds)
+                    : "No Filters",
+                "AI Search");
+
+            // -----------------------------------------------------
+            // AUDIT LOG
+            // -----------------------------------------------------
+
+            await _auditLogService.SaveAuditLogAsync(
+                userId,
+                "Search",
+                "AI Question Search",
+                "Question",
+                null,
+                $"User searched for '{normalizedPrompt}'",
+                null,
+                "Information",
+                "SearchService");
+
+            // -----------------------------------------------------
+            // RESPONSE
+            // -----------------------------------------------------
+
+            return new SearchResultDto
+            {
+                TotalRecords = result.Count,
+                PageNumber = 1,
+                PageSize = result.Count,
+                Questions = result,
+                AvailableFilters = availableFilters
+            };
+        }
+
+        // =========================================================
+        // FILTER MERGING HELPERS
+        // =========================================================
+
+        private static AiSearchFilter MergeFilters(
+            AiSearchFilter current,
+            AiSearchFilter extracted,
+            string prompt)
         {
-            Id = qm.Metadata.Id,
-            Type = qm.Metadata.Type,
-            Value = qm.Metadata.Value,
-            Description = qm.Metadata.Description
-        })
-        .ToList()
-});
-}
-// Save Search History
-await _searchHistoryService.SaveSearchHistoryAsync(
-    userId,
-    prompt,
-    metadataIds.Any()
-        ? string.Join(",", metadataIds)
-        : "No Filters",
-    "AI Search"
-);
+            var merged = CloneFilters(current);
 
-// Save Audit Log
-await _auditLogService.SaveAuditLogAsync(
-    userId,
-    "Search",
-    "AI Question Search",
-    "Question",
-    null,
-    $"User searched for '{prompt}'",
-    null,
-    "Information",
-    "SearchService"
-);
-Console.WriteLine(
-    JsonSerializer.Serialize(availableFilters)
-);
-    return new SearchResultDto
-{
-    TotalRecords = result.Count,
-    PageNumber = 1,
-    PageSize = result.Count,
-    Questions = result,
-    AvailableFilters = availableFilters
-};
-}
+            // Merge only non-empty extracted values.
+            merged.Organization = MergeValue(current.Organization, extracted.Organization);
+            merged.Manager = MergeValue(current.Manager, extracted.Manager);
+            merged.ProgrammingLanguage = MergeValue(current.ProgrammingLanguage, extracted.ProgrammingLanguage);
+            merged.Framework = MergeValue(current.Framework, extracted.Framework);
+            merged.Concept = MergeValue(current.Concept, extracted.Concept);
+            merged.Difficulty = MergeValue(current.Difficulty, extracted.Difficulty);
+            merged.Library = MergeValue(current.Library, extracted.Library);
+            merged.Keyword = MergeValue(current.Keyword, extracted.Keyword);
+
+            // Only update count when the current query explicitly requests a count.
+            var explicitCount = Regex.Match(
+                prompt,
+                @"\b(?:show|give|get|find|return)\s+(?:me\s+)?(\d+)\b",
+                RegexOptions.IgnoreCase);
+
+            if (explicitCount.Success &&
+                int.TryParse(explicitCount.Groups[1].Value, out var requestedCount))
+            {
+                merged.ResultCount = requestedCount;
+            }
+
+            if (Regex.IsMatch(prompt, @"\b(all|everything|every)\b", RegexOptions.IgnoreCase))
+            {
+                merged.ResultCount = 0;
+            }
+
+            if (!string.IsNullOrWhiteSpace(extracted.SortBy))
+                merged.SortBy = extracted.SortBy;
+
+            if (extracted.Random)
+                merged.Random = true;
+
+            if (Regex.IsMatch(prompt, @"\b(random)\b", RegexOptions.IgnoreCase))
+                merged.Random = true;
+
+            return merged;
+        }
+
+        private static string MergeValue(string existing, string incoming)
+        {
+            return string.IsNullOrWhiteSpace(incoming)
+                ? existing
+                : incoming.Trim();
+        }
+
+        private static AiSearchFilter CloneFilters(AiSearchFilter source)
+        {
+            return new AiSearchFilter
+            {
+                Organization = source.Organization,
+                Manager = source.Manager,
+                ProgrammingLanguage = source.ProgrammingLanguage,
+                Framework = source.Framework,
+                Concept = source.Concept,
+                Difficulty = source.Difficulty,
+                Library = source.Library,
+                Keyword = source.Keyword,
+                ResultCount = source.ResultCount,
+                SortBy = source.SortBy,
+                Random = source.Random
+            };
+        }
     }
 }

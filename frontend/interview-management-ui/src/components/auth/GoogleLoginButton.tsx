@@ -9,7 +9,7 @@ function GoogleLoginButton() {
         return;
       }
 
-      const response = await api.post("/Auth/google-login", {
+      const response = await api.post("/api/v1/Auth/google-login", {
   idToken: credentialResponse.credential,
 });
 

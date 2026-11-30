@@ -27,6 +27,7 @@ export interface SearchResult {
   title: string;
   description: string;
   answer: string;
+  codeExample?: string;
   createdBy: string;
   createdByName: string;
   createdAt: string;

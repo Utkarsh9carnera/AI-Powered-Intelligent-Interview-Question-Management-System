@@ -117,5 +117,28 @@ namespace InterviewManagement.API.Services.Implementations
 
             return true;
         }
+        public async Task<List<SearchHistoryResponseDto>> GetRecentSearchHistoryAsync(
+    Guid userId,
+    int count = 5)
+{
+    var history = await _context.SearchHistories
+        .Where(s => s.UserId == userId)
+        .OrderByDescending(s => s.SearchedAt)
+        .Take(count)
+        .ToListAsync();
+
+    return history
+        .OrderBy(s => s.SearchedAt)
+        .Select(item => new SearchHistoryResponseDto
+        {
+            Id = item.Id,
+            UserId = item.UserId,
+            Query = item.Query,
+            AppliedFilters = item.AppliedFilters,
+            AIResponse = item.AIResponse,
+            SearchedAt = item.SearchedAt
+        })
+        .ToList();
+}
     }
 }

@@ -10,7 +10,7 @@ import "@fontsource/manrope/800.css";
 
 import App from "./App";
 import theme from "./styles/theme";
-
+console.log("Google Client ID:", import.meta.env.VITE_GOOGLE_CLIENT_ID);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <GoogleOAuthProvider

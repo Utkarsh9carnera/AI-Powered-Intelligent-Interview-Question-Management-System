@@ -4,9 +4,11 @@ namespace InterviewManagement.API.Services.Interfaces
 {
     public interface ISearchHistoryService
     {
-        Task<IEnumerable<SearchHistoryResponseDto>> GetUserSearchHistoryAsync(Guid userId);
+        Task<IEnumerable<SearchHistoryResponseDto>> GetUserSearchHistoryAsync(
+            Guid userId);
 
-        Task<SearchHistoryResponseDto?> GetSearchHistoryByIdAsync(Guid id);
+        Task<SearchHistoryResponseDto?> GetSearchHistoryByIdAsync(
+            Guid id);
 
         Task SaveSearchHistoryAsync(
             Guid userId,
@@ -14,8 +16,14 @@ namespace InterviewManagement.API.Services.Interfaces
             string appliedFilters,
             string aiResponse);
 
-        Task<bool> DeleteSearchHistoryAsync(Guid id);
+        Task<bool> DeleteSearchHistoryAsync(
+            Guid id);
 
-        Task<bool> ClearSearchHistoryAsync(Guid userId);
+        Task<bool> ClearSearchHistoryAsync(
+            Guid userId);
+
+        Task<List<SearchHistoryResponseDto>> GetRecentSearchHistoryAsync(
+            Guid userId,
+            int count = 5);
     }
 }

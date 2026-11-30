@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+
 import ImportedQuestionsPage from "../pages/ImportedQuestions/ImportedQuestionsPage";
 import LandingPage from "../pages/landing/LandingPage";
 import KnowledgeSourcesPage from "../pages/KnowledgeSources/KnowledgeSourcesPage";
@@ -13,30 +14,40 @@ import QuestionManagersPage from "../components/users/QuestionManagersPage";
 import ViewersPage from "../components/users/ViewersPage";
 import QuestionsPage from "../components/questions/QuestionsPage";
 import ManageMetadataPage from "../pages/Metadata/ManageMetadataPage";
+import InterviewGeneratorPage from "../pages/interview-generator/InterviewGeneratorPage";
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Landing */}
-        <Route
-          path="/"
-          element={<LandingPage />}
-        />
+        <Route path="/" element={<LandingPage />} />
 
         {/* Dashboard */}
+        <Route path="/dashboard" element={<DashboardPage />} />
+
+        {/* Knowledge Sources */}
         <Route
-          path="/dashboard"
-          element={<DashboardPage />}
+          path="/knowledge-sources"
+          element={<KnowledgeSourcesPage />}
         />
+
+        {/* Imported Questions */}
         <Route
-  path="/knowledge-sources"
-  element={<KnowledgeSourcesPage />}
-/>
-<Route
-  path="/imported-questions"
-  element={<ImportedQuestionsPage />}
-/>
+          path="/imported-questions"
+          element={<ImportedQuestionsPage />}
+        />
+
+        {/* Interview Generator */}
+        <Route
+          path="/interview-generator"
+          element={
+            <DashboardLayout>
+              <InterviewGeneratorPage />
+            </DashboardLayout>
+          }
+        />
+
         {/* Profile */}
         <Route
           path="/profile"
@@ -53,6 +64,42 @@ function AppRoutes() {
           element={
             <DashboardLayout>
               <SearchPage />
+            </DashboardLayout>
+          }
+        />
+
+        {/* Search History */}
+        <Route
+          path="/search-history"
+          element={
+            <DashboardLayout>
+              <SearchHistoryPage />
+            </DashboardLayout>
+          }
+        />
+
+        {/* Question Details */}
+        <Route
+          path="/questions/:title"
+          element={<QuestionDetailsPage />}
+        />
+
+        {/* Questions */}
+        <Route
+          path="/settings/questions"
+          element={
+            <DashboardLayout>
+              <QuestionsPage />
+            </DashboardLayout>
+          }
+        />
+
+        {/* Metadata */}
+        <Route
+          path="/settings/metadata"
+          element={
+            <DashboardLayout>
+              <ManageMetadataPage />
             </DashboardLayout>
           }
         />
@@ -86,37 +133,6 @@ function AppRoutes() {
             </DashboardLayout>
           }
         />
-<Route
-  path="/questions/:title"
-  element={<QuestionDetailsPage />}
-/>
-        {/* Questions */}
-        <Route
-          path="/settings/questions"
-          element={
-            <DashboardLayout>
-              <QuestionsPage />
-            </DashboardLayout>
-          }
-        />
-<Route
-  path="/search-history"
-  element={
-    <DashboardLayout>
-      <SearchHistoryPage />
-    </DashboardLayout>
-  }
-/>
-        {/* Metadata */}
-        <Route
-          path="/settings/metadata"
-          element={
-            <DashboardLayout>
-              <ManageMetadataPage />
-            </DashboardLayout>
-          }
-        />
-        
       </Routes>
     </BrowserRouter>
   );

@@ -1,0 +1,27 @@
+
+# Secrets and local configuration
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.example.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build output
+**/bin/
+**/obj/
+**/dist/
+**/node_modules/
+
+# IDE files
+.vs/
+.vscode/
+
+# Deployment/review artifacts
+*.zip
+migration-review.sql
+
+# Logs
+*.log

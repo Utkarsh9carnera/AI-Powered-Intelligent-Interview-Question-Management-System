@@ -5,8 +5,6 @@ import {
   Typography,
 } from "@mui/material";
 
-import { useSearchParams } from "react-router-dom";
-
 import SearchResultCard from "./SearchResultCard";
 import type { SearchResult } from "../../services/searchService";
 
@@ -15,6 +13,7 @@ type SearchResultsProps = {
   totalRecords: number;
   loading: boolean;
   error: string;
+  query?: string;
 };
 
 function SearchResults({
@@ -22,52 +21,58 @@ function SearchResults({
   totalRecords,
   loading,
   error,
+  query = "",
 }: SearchResultsProps) {
-  const [searchParams] = useSearchParams();
-
-  const query = searchParams.get("q") ?? "";
-
   return (
     <Box>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 3,
-        }}
-      >
-        <Typography
+      {/* Result heading */}
+      {!loading && !error && results.length > 0 && (
+        <Box
           sx={{
-            color: "#64748B",
-            fontWeight: 600,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            mb: 3,
           }}
         >
-          Found {totalRecords} results for{" "}
-          <Box
-            component="span"
+          <Typography
             sx={{
-              color: "#2563EB",
-              fontWeight: 700,
+              color: "#64748B",
+              fontWeight: 600,
             }}
           >
-            "{query}"
-          </Box>
-        </Typography>
-      </Box>
+            Found {totalRecords} interview questions matching your
+            request.
+          </Typography>
+        </Box>
+      )}
 
+      {/* Loading */}
       {loading && (
         <Box
           sx={{
             display: "flex",
-            justifyContent: "center",
-            mt: 6,
+            alignItems: "center",
+            gap: 2,
+            mt: 4,
+            mb: 4,
+            px: 1,
           }}
         >
-          <CircularProgress />
+          <CircularProgress size={24} />
+
+          <Typography
+            sx={{
+              color: "#64748B",
+              fontSize: 16,
+            }}
+          >
+            Searching interview questions...
+          </Typography>
         </Box>
       )}
 
+      {/* Error */}
       {!loading && error && (
         <Alert
           severity="warning"
@@ -80,34 +85,48 @@ function SearchResults({
         </Alert>
       )}
 
+      {/* Results */}
       {!loading &&
         !error &&
-        results.map(
-          (question: any, index: number) => (
-            <SearchResultCard
-  key={question.questionId}
-  id={question.questionId}
-  number={index + 1}
-  title={question.title}
-  description={question.description}
-  answer={question.answer}
-  codeExample={question.codeExample}
-  topic={
-    question.metadata.find(
-      (m: any) => m.type === "Topic"
-    )?.value ?? "-"
-  }
-  difficulty={
-    (question.metadata.find(
-      (m: any) =>
-        m.type === "Difficulty"
-    )?.value as
-      | "Easy"
-      | "Medium"
-      | "Hard") ?? "Easy"
-  }
-/>
-          )
+        results.length > 0 &&
+        results.map((question, index) => (
+          <SearchResultCard
+            key={question.questionId}
+            id={question.questionId}
+            number={index + 1}
+            title={question.title}
+            description={question.description}
+            answer={question.answer}
+            codeExample={question.codeExample}
+            topic={
+              question.metadata.find(
+                (m) => m.type === "Topic"
+              )?.value ?? "-"
+            }
+            difficulty={
+              (question.metadata.find(
+                (m) => m.type === "Difficulty"
+              )?.value as
+                | "Easy"
+                | "Medium"
+                | "Hard") ?? "Easy"
+            }
+          />
+        ))}
+
+      {/* No results */}
+      {!loading &&
+        !error &&
+        query &&
+        results.length === 0 && (
+          <Typography
+            sx={{
+              color: "#64748B",
+              mt: 4,
+            }}
+          >
+            No interview questions found for "{query}".
+          </Typography>
         )}
     </Box>
   );
