@@ -11,33 +11,30 @@ interface ApiResponse<T> {
   message: string;
   data: T;
 }
+
 const getFilterOptions = () =>
   api.get<ApiResponse<FilterOptions>>(
-    "/metadata/filter-options"
+    "/api/v1/metadata/filter-options"
   );
-const getMetadata = () =>
-  api.get<ApiResponse<Metadata[]>>("/metadata");
 
-const createMetadata = (
-  data: CreateMetadataRequest
-) =>
+const getMetadata = () =>
+  api.get<ApiResponse<Metadata[]>>("/api/v1/metadata");
+
+const createMetadata = (data: CreateMetadataRequest) =>
   api.post<ApiResponse<Metadata>>(
-    "/metadata",
+    "/api/v1/metadata",
     data
   );
 
-const updateMetadata = (
-  id: string,
-  data: UpdateMetadataRequest
-) =>
+const updateMetadata = (id: string, data: UpdateMetadataRequest) =>
   api.put<ApiResponse<Metadata>>(
-    `/metadata/${id}`,
+    `/api/v1/metadata/${id}`,
     data
   );
 
 const deleteMetadata = (id: string) =>
   api.delete<ApiResponse<void>>(
-    `/metadata/${id}`
+    `/api/v1/metadata/${id}`
   );
 
 export type {

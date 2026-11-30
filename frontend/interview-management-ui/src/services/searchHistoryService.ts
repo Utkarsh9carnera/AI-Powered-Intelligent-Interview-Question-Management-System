@@ -11,32 +11,24 @@ interface ApiResponse<T> {
   data: T;
 }
 
-const getUserSearchHistory = (
-  userId: string
-) =>
+const getUserSearchHistory = (userId: string) =>
   api.get<ApiResponse<SearchHistory[]>>(
-    `/search-history/${userId}`
+    `/api/v1/search-history/${userId}`
   );
 
-const getSearchHistoryById = (
-  id: string
-) =>
+const getSearchHistoryById = (id: string) =>
   api.get<ApiResponse<SearchHistoryDetails>>(
-    `/search-history/details/${id}`
+    `/api/v1/search-history/details/${id}`
   );
 
-const deleteSearchHistory = (
-  id: string
-) =>
+const deleteSearchHistory = (id: string) =>
   api.delete<ApiResponse<void>>(
-    `/search-history/${id}`
+    `/api/v1/search-history/${id}`
   );
 
-const clearSearchHistory = (
-  userId: string
-) =>
+const clearSearchHistory = (userId: string) =>
   api.delete<ApiResponse<void>>(
-    `/search-history/clear/${userId}`
+    `/api/v1/search-history/clear/${userId}`
   );
 
 export default {
