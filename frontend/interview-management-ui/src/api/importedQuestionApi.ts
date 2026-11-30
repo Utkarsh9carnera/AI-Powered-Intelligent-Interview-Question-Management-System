@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_BASE_URL =
-  "http://localhost:5119/api/v1/Spreadsheet";
+  "https://ai-powered-intelligent-interview.onrender.com/api/v1/Spreadsheet";
 
 export const getImportedQuestions = async (
   page: number,
@@ -41,6 +41,7 @@ export const updateImportedQuestion = async (
 
   return response.data;
 };
+
 export const deleteImportedQuestion = async (
   id: string
 ) => {
