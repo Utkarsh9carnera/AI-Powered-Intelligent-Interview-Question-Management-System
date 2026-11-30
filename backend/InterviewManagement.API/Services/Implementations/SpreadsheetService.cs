@@ -179,14 +179,23 @@ if (!uploadedQuestions.Add(question.Trim()))
 
 
 
-var aiContent =
-    await _groqService.GenerateQuestionContentAsync(question);
+AiQuestionContent aiContent;
 
+try
+{
+    aiContent = await _groqService.GenerateQuestionContentAsync(question);
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"AI generation failed for question: {question}. Error: {ex.Message}");
 
-
-
-
-
+    aiContent = new AiQuestionContent
+    {
+        Answer = string.Empty,
+        Description = string.Empty,
+        CodeExample = string.Empty
+    };
+}
 
             var newQuestion = new Question
 {
